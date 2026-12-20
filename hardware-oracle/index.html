@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Will it work in silicon? · Artifact</title>
+<title>Will it work in silicon? · Project &amp; Research Visualization Artifact</title>
 <meta name="description" content="A schematic of the tool a model architect, or an auto-research agent, would need to find out what a new algorithm costs in real hardware.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/hardware-oracle/page.css?v=1">
 <script src="/theme.js"></script>
+<script src="/hardware-oracle/page.js?v=1" defer></script>
 </head>
-<body>
+<body class="ho">
 
 <header class="wrap top">
-  <a href="/">Artifact</a>
+  <p class="site"><a href="/">Project &amp; Research Visualization Artifact</a> by <a class="me" href="https://www.hagenhaeussler.com">Hagen Haeussler</a></p>
   <button class="toggle" type="button" aria-label="Switch between light and dark">
     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
     <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -21,310 +23,588 @@
 
 <main class="wrap">
 
-  <div class="text rise">
-    <h1>Will it work <span class="grey">in silicon?</span></h1>
-    <p class="lead">A model architect can test an idea for accuracy in an afternoon. Finding out what the same idea costs in real hardware takes a hardware team and months, so the question is rarely asked. This page sketches the tool that would answer it.</p>
+  <!-- ================= Hero ================= -->
+
+  <div class="hero rise">
+    <div>
+      <p class="kicker"><i class="sq core"></i>A tool that does not exist yet · digital CMOS first</p>
+      <h1>Will it work <span class="grey">in silicon?</span></h1>
+      <p class="prose">A model architect can test an idea for accuracy in an afternoon. What the same idea costs in hardware takes a chip team and months, so the question is rarely asked. This page draws the tool that would answer it in seconds, for a person or for a research agent, with a bound on how wrong the answer can be.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi card" style="--k:var(--in)">
+        <p class="kpi-v">1.8×</p>
+        <p class="kpi-l">apart in measured speed: two Vision Transformers with the same operation count</p>
+        <p class="src"><a href="https://arxiv.org/abs/2110.12894">Dehghani et al., 2022</a></p>
+      </div>
+      <div class="kpi card" style="--k:var(--core)">
+        <p class="kpi-v">81–99 %</p>
+        <p class="kpi-l">median error of AI agents that predict hardware performance without a simulator</p>
+        <p class="src"><a href="https://arxiv.org/abs/2607.03601">ArchEval, 2026</a></p>
+      </div>
+      <div class="kpi card" style="--k:var(--core)">
+        <p class="kpi-v">1.2–6.5×</p>
+        <p class="kpi-l">lost by mappers in common use against one that is provably optimal</p>
+        <p class="src"><a href="https://arxiv.org/abs/2602.15172">Gilbert et al., 2026</a></p>
+      </div>
+      <div class="kpi card" style="--k:var(--out)">
+        <p class="kpi-v">0 of 7</p>
+        <p class="kpi-l">of the closest existing tools attach an error bar to their answer</p>
+        <p class="src">My reading, see <a href="#exists">what exists</a></p>
+      </div>
+    </div>
   </div>
 
-  <div class="rise d1">
-    <div class="schematic" role="group" aria-label="Schematic: inputs, the tool, outputs">
+  <ul class="toc" aria-label="On this page">
+    <li><a href="#tool">The tool</a></li>
+    <li><a href="#estimate">How good an estimate can be</a></li>
+    <li><a href="#bound">When a comparison is certain</a></li>
+    <li><a href="#answer">The answer</a></li>
+    <li><a href="#why">Why ask</a></li>
+    <li><a href="#agent">Agents</a></li>
+    <li><a href="#exists">What exists</a></li>
+    <li><a href="#beyond">Other substrates</a></li>
+    <li><a href="#rules">Twelve rules</a></li>
+    <li><a href="#open">Open problems</a></li>
+  </ul>
 
-      <div class="col">
-        <p class="col-title">What goes in</p>
-        <a class="box" href="#in"><b>The algorithm</b><span>Model code or plain math, with shapes, precision and sparsity.</span></a>
-        <a class="box" href="#in"><b>The scenario</b><span>Training or inference, how long the sequences, how many users, how many units.</span></a>
-        <a class="box" href="#in"><b>The hardware</b><span>A chip that exists, a space of possible chips, or nothing at all.</span></a>
-        <a class="box" href="#in"><b>The goal</b><span>What to minimize and what must hold: energy, latency, cost, power, area.</span></a>
-        <a class="box" href="#in"><b>The budget</b><span>How long the answer may take and how sure it has to be.</span></a>
-      </div>
+  <!-- ================= The tool ================= -->
 
-      <div class="arrow" aria-hidden="true"></div>
+  <section id="tool">
+    <p class="kicker"><i class="sq core"></i>The tool</p>
+    <h2>From a model <span class="grey">to a verdict</span></h2>
+    <p class="prose">The first answer has to come from the model alone. Every other input has a default that the tool states, and the answer sharpens as more is filled in.</p>
 
-      <div class="col">
-        <p class="col-title">What happens inside</p>
-        <div class="core">
-          <ol>
-            <li><span class="n">1</span><div><b>Capture</b><span class="d">Turn the model into a graph of operators and tensor sizes.</span></div></li>
-            <li><span class="n">2</span><div><b>Rewrite</b><span class="d">Generate other forms of the same computation that are mathematically equal.</span></div></li>
-            <li><span class="n">3</span><div><b>Map and schedule</b><span class="d">Decide what runs where and when, and where each tensor lives.</span></div></li>
-            <li><span class="n">4</span><div><b>Estimate</b><span class="d">Cost every candidate, with models that range from quick formulas to layout.</span></div></li>
-            <li><span class="n">5</span><div><b>Check</b><span class="d">Does it fit, meet timing, stay cool and yield, and what does it cost to build?</span></div></li>
-            <li><span class="n">6</span><div><b>Bound</b><span class="d">Set the best implementation found against a proof of how good any could be.</span></div></li>
-          </ol>
-          <p class="under">Underneath: <b>substrate models</b>, digital CMOS first. <b>Calibration</b> against measured chips. A <b>checker</b> that every result has to pass.</p>
+    <div class="sch" role="group" aria-label="Schematic: what goes in, what happens inside, what comes out">
+
+      <div class="sch-col sch-in">
+        <p class="kicker sch-t"><i class="sq in"></i>What goes in</p>
+        <div class="io">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16"/></svg>
+          <div><b>The algorithm</b><span>Framework code, an exported graph, or the math. Shapes as symbols, precision per tensor, sparsity, data-dependent paths. A new operator comes defined in terms of known ones.</span></div>
+        </div>
+        <div class="io">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.9 3 2.8 3 5.6"/></svg>
+          <div><b>The scenario</b><span>Training or serving. Batch, spread of sequence lengths, concurrent users, latency limit, hours of use. Volume: one cluster or a million phones.</span></div>
+        </div>
+        <div class="io">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+          <div><b>The hardware</b><span>A machine by name, a design space with free units, memories, links, node and packaging, or nothing at all. Below all three: a technology description.</span></div>
+        </div>
+        <div class="io">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+          <div><b>The goal</b><span>One thing to minimize, any number of limits. In joules, seconds, dollars, watts and square millimetres.</span></div>
+        </div>
+        <div class="io">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div><b>The budget</b><span>Time per answer and how sure it must be: a second inside a search loop, an hour for a paper, a day before a chip project starts.</span></div>
+        </div>
+        <div class="io">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          <div><b>Measurements, if any</b><span>Profiles from a machine at hand or data from a test chip. They correct the models, and the answer says by how much.</span></div>
         </div>
       </div>
 
-      <div class="arrow" aria-hidden="true"></div>
+      <div class="sch-arrow" aria-hidden="true">
+        <svg viewBox="0 0 36 16"><defs><linearGradient id="ga" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="36" y2="0"><stop offset="0" style="stop-color:var(--in)"/><stop offset="1" style="stop-color:var(--core)"/></linearGradient></defs><path d="M2 8h28" fill="none" stroke="url(#ga)" stroke-width="3" stroke-linecap="round"/><path d="M26 2l8 6-8 6" fill="none" style="stroke:var(--core)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
 
-      <div class="col">
-        <p class="col-title">What comes out</p>
-        <a class="box" href="#out"><b>A verdict</b><span>Buildable or not, and which limit is hit first.</span></a>
-        <a class="box" href="#out"><b>Numbers with ranges</b><span>Energy, time, power, area and cost, each with how far off it may be.</span></a>
-        <a class="box" href="#out"><b>The best implementation found</b><span>Rewritten form, placement and schedule, ready to inspect or run.</span></a>
-        <a class="box" href="#out"><b>Where the cost goes</b><span>The bottleneck by name: which operator, which memory, which wire.</span></a>
-        <a class="box" href="#out"><b>What to change</b><span>Which change to the model buys the most, and what it puts at risk.</span></a>
-        <a class="box" href="#out"><b>A fair comparison</b><span>A beats B for certain, or: too close to call at this level of detail.</span></a>
+      <div class="sch-col sch-core">
+        <p class="kicker sch-t"><i class="sq core"></i>What happens inside</p>
+        <div class="chip">
+          <p class="chip-mark"><i></i>six stages, one pass per question</p>
+          <ol class="stages">
+            <li><span class="n">1</span><div><b>Capture</b><p>Trace the model into an operator graph with sizes kept as symbols. Training adds the backward pass, optimizer state and kept activations. Unknown operators are expanded into known ones.</p><span class="art">operator graph</span></div></li>
+            <li><span class="n">2</span><div><b>Rewrite</b><p>Hold every mathematically equal form in one structure by equality saturation: fused or split, reordered, partitioned along another axis, cached or recomputed (<a href="https://arxiv.org/abs/2004.03082">Willsey et al., 2021</a>; <a href="https://arxiv.org/abs/2101.01332">Yang et al., 2021</a>).</p><span class="art">all equal forms</span></div></li>
+            <li><span class="n">3</span><div><b>Map and schedule</b><p>Searched together: which unit computes what, where each tensor lives, which link carries it, in what order, and what is switched off meanwhile.</p><span class="art">candidate implementations</span></div></li>
+            <li><span class="n">4</span><div><b>Estimate</b><p>Cost every candidate on a ladder of models, from formulas to layout. Climb only when the answer depends on it.</p><span class="art">cost, with the error of the model</span></div></li>
+            <li><span class="n">5</span><div><b>Check</b><p>Does it fit the die, meet timing, stay within the power the package can cool, and yield? A cheap rule first, a real design tool near the limit.</p><span class="art">buildable, or the first limit hit</span></div></li>
+            <li><span class="n">6</span><div><b>Bound</b><p>The best implementation found is a ceiling. The exact optimum of a relaxed problem is a floor. The distance is what the search may have missed.</p><span class="art">[floor, best found]</span></div></li>
+          </ol>
+          <div class="under">
+            <p class="chip-mark"><i></i>underneath every stage</p>
+            <div class="under-g">
+              <div><b>Substrate models</b><span>What each primitive costs, how exact it is, where it ends. Digital CMOS is the first. Nothing above knows it is CMOS.</span></div>
+              <div><b>Calibration</b><span>Every model is scored against measured chips. That error travels with every number.</span></div>
+              <div><b>A checker</b><span>A separate, simple program confirms the result computes the same function and breaks no limit.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sch-arrow" aria-hidden="true">
+        <svg viewBox="0 0 36 16"><defs><linearGradient id="gb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="36" y2="0"><stop offset="0" style="stop-color:var(--core)"/><stop offset="1" style="stop-color:var(--out)"/></linearGradient></defs><path d="M2 8h28" fill="none" stroke="url(#gb)" stroke-width="3" stroke-linecap="round"/><path d="M26 2l8 6-8 6" fill="none" style="stroke:var(--out)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="sch-col sch-out">
+        <p class="kicker sch-t"><i class="sq out"></i>What comes out</p>
+        <div class="io out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+          <div><b>A verdict</b><span>Buildable or not under the stated limits. If not: which limit is hit first, and by how much.</span></div>
+        </div>
+        <div class="io out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 8v8M20 8v8"/><circle cx="13" cy="12" r="2.2"/></svg>
+          <div><b>Numbers with ranges</b><span>Energy, latency, throughput, power, area, cost. Each with its floor, its best found value and the error of the model behind it.</span></div>
+        </div>
+        <div class="io out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+          <div><b>The best implementation found</b><span>Rewritten graph, placement and schedule, open to inspection and, on existing hardware, runnable.</span></div>
+        </div>
+        <div class="io out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>
+          <div><b>Where the cost goes</b><span>Share per operator, memory and link, and the resource that binds: compute, capacity, bandwidth, communication, idle power.</span></div>
+        </div>
+        <div class="io out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+          <div><b>What to change</b><span>How the cost moves with every size and precision. Rewrites the tool could not prove equal go back to the researcher, priced.</span></div>
+        </div>
+        <div class="io out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7ZM19 7l-3 7a3 3 0 0 0 6 0l-3-7Z"/></svg>
+          <div><b>A fair comparison</b><span>Against a chosen baseline, each side with its own best implementation: better, worse, or too close to call at this level.</span></div>
+        </div>
       </div>
 
     </div>
-    <div class="loop" aria-hidden="true"></div>
-    <p class="loop-label">Change the model and ask again. By hand a few times a day, by an agent thousands of times a night.</p>
-  </div>
 
-  <section id="why">
-    <div class="text">
-      <h2>Why <span class="grey">ask</span></h2>
-      <p>An idea in machine learning wins when it runs well on the hardware that happens to exist. Sara Hooker named this the hardware lottery and asked for a cheap way to try an algorithm against several kinds of hardware at once (<a href="https://arxiv.org/abs/2009.06489">Hooker, 2020</a>). Six years later I could not find that tool. Four observations say what its absence costs. A fifth says who would use it.</p>
-
-      <h3>The numbers in papers do not rank hardware cost</h3>
-      <p>Counts of operations and parameters know nothing about memory or parallelism. Two Vision Transformers with the same operation count, one deep and one wide, differ by a factor of 1.8 in measured time per image (<a href="https://arxiv.org/abs/2110.12894">Dehghani et al., 2022</a>). A formula that was proposed to correct the count failed when it was replicated on newer hardware (<a href="https://arxiv.org/abs/2608.14550">Barba Roque and Cruz, 2026</a>).</p>
-
-      <h3>New ideas are priced from a table</h3>
-      <p>The paper on language models with 1.58-bit weights reports 71.4 times less energy for its matrix arithmetic. The figure comes from a table of energy per operation at 7 nm. It counts the arithmetic and leaves out memory and the movement of data, and the paper itself calls for hardware built for such models (<a href="https://arxiv.org/abs/2402.17764">Ma et al., 2024</a>). Anyone who proposes an operator that today's chips do not support is in the same position.</p>
-
-      <h3>Ideas are bent until they fit</h3>
-      <p>The state-space model Mamba shipped with an implementation of its core scan written around the memory of a GPU (<a href="https://arxiv.org/abs/2312.00752">Gu and Dao, 2023</a>). Its successor was rebuilt so that the core computation is matrix multiplication, which is what GPUs do best, and it runs two to eight times faster (<a href="https://arxiv.org/abs/2405.21060">Dao and Gu, 2024</a>). What the original form would cost on a chip designed for it is a question nobody could answer cheaply.</p>
-
-      <h3>Whoever builds chips already has this</h3>
-      <p>Google describes its accelerators as designed together with the models that run on them, with research, software and hardware in one company (<a href="https://cloud.google.com/blog/products/compute/inside-the-ironwood-tpu-codesigned-ai-stack">Google, 2025</a>). OpenAI says its own chip lets it build what it learned from its models into the hardware (<a href="https://openai.com/index/openai-and-broadcom-announce-strategic-collaboration/">OpenAI, 2025</a>). A researcher outside these companies has no counterpart to ask.</p>
-
-      <h3>Who would use it, and who would not</h3>
-      <p>Most researchers train transformers on GPUs they can rent, and for them a measurement is enough. The downloads show it. In the month before this was written, a package that counts operations was installed about a million times, automated installs included (<a href="https://pypistats.org/packages/thop">thop</a>). The best-known predictor of latency on other hardware was installed 249 times, and its repository is archived (<a href="https://github.com/microsoft/nn-Meter">nn-Meter</a>). The tool on this page is for the others:</p>
-      <ul>
-        <li>Authors of an idea that is not matrix multiplication, who have to defend what it costs.</li>
-        <li>Labs without a chip team that want to design model and hardware together.</li>
-        <li>Chip startups, and the model people who have to believe a number before the chip exists.</li>
-        <li>Research agents, whose score is set today by the one GPU they happen to run on.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="in">
-    <div class="text">
-      <h2>What goes in</h2>
-      <p>The first answer has to come from the model alone. Everything else has a default that the tool states, and the answer gets sharper as more is filled in.</p>
-    </div>
-    <div class="cards">
-      <div class="card">
-        <h3>The algorithm</h3>
-        <p>The model as the researcher already has it: framework code, an exported graph, or the math written out.</p>
-        <p class="eg">What hardware cares about and code often hides: tensor sizes as symbols (sequence length, width), the precision of every tensor, sparsity, which paths depend on the data, and whether an operator is new. A new operator comes with its definition in terms of known ones.</p>
-      </div>
-      <div class="card">
-        <h3>The scenario</h3>
-        <p>The same model is a different workload in training and in serving.</p>
-        <p class="eg">Batch size, the spread of sequence lengths, concurrent users, the latency that is still acceptable, hours of use per day. And volume: one research cluster or a million phones, because a chip's design cost is paid once and divided by the units sold.</p>
-      </div>
-      <div class="card">
-        <h3>The hardware</h3>
-        <p>Three ways to ask.</p>
-        <p class="eg">A machine that exists, by name. A design space: a template whose compute units, memories, links, process node and packaging are free within ranges. Or nothing, and the tool proposes hardware for the algorithm. Below all three sits a technology description: what a transistor, a wire and a memory cell cost in a given process.</p>
-      </div>
-      <div class="card">
-        <h3>The goal</h3>
-        <p>One thing to minimize, any number of limits.</p>
-        <p class="eg">Energy per token under a latency limit. Cost per training run under a power limit. Stated in the units a researcher budgets in: joules, seconds, dollars, watts, square millimetres.</p>
-      </div>
-      <div class="card">
-        <h3>The budget</h3>
-        <p>How long the answer may take and how sure it must be.</p>
-        <p class="eg">A second for a rough ranking inside a search loop. An hour for a number that goes into a paper. A day for a number that a chip project is started on.</p>
-      </div>
-      <div class="card">
-        <h3>Measurements, if any</h3>
-        <p>Profiles from a machine at hand, or lab data from a test chip.</p>
-        <p class="eg">The tool corrects its models with them and reports how much they moved the answer.</p>
-      </div>
+    <div class="loop">
+      <p class="loop-label"><b>Change the model and ask again.</b> By hand a few times a day, by an agent thousands of times a night.</p>
     </div>
   </section>
 
-  <section id="inside">
-    <div class="text">
-      <h2>What happens inside</h2>
+  <!-- ================= Estimate ================= -->
 
-      <h3>1 &nbsp;Capture</h3>
-      <p>The model is traced into a graph: operators as nodes, tensors as edges, sizes kept as symbols so that one capture answers for every sequence length. Training adds the backward pass, the optimizer state and the activations that have to be kept. An operator the tool does not know is expanded into ones it does, and the expansion is part of the answer.</p>
+  <section id="estimate">
+    <p class="kicker"><i class="sq core"></i>Stage 4 · Estimate</p>
+    <h2>How good <span class="grey">an estimate can be</span></h2>
+    <p class="prose">No single model is both fast and right. The tool keeps a ladder of them and says which rung an answer came from.</p>
 
-      <h3>2 &nbsp;Rewrite</h3>
-      <p>One function can be computed in many ways: fused or split, in a different order, partitioned along a different axis, with a cache or without. A technique called equality saturation keeps all of these forms in one compact structure and lets a cost function pick among them (<a href="https://arxiv.org/abs/2004.03082">Willsey et al., 2021</a>), and it has been applied to the graphs of neural networks (<a href="https://arxiv.org/abs/2101.01332">Yang et al., 2021</a>). This step is the reason the verdict is about the algorithm and not about one way of writing it down.</p>
+    <figure class="fig card lad">
+      <figcaption><b>A ladder of models</b><span>Time per question on a logarithmic axis. The bars show orders of magnitude, not measurements. On the right: how far off each level has been found to be.</span></figcaption>
+      <div class="row ax" style="--lab:16rem;--val:20rem">
+        <div></div>
+        <div class="axis" aria-hidden="true"><span style="--x:18.18">1 ms</span><span style="--x:45.45">1 s</span><span style="--x:61.62">1 min</span><span style="--x:77.78">1 h</span><span style="--x:90.33">1 day</span></div>
+        <div></div>
+      </div>
+      <div class="row" style="--lab:16rem;--val:20rem" tabindex="0" data-tip-v="Under a millisecond" data-tip="Level 0. Roofline on GPUs: 31.2 % error for inference, 31.9 % for training (Lee et al., 2024).">
+        <div class="row-l"><b><span class="lv">L0</span>Formulas</b><span>operation counts, memory traffic, a roofline</span></div>
+        <div class="track"><i class="tick" style="--x:18.18"></i><i class="tick" style="--x:45.45"></i><i class="tick" style="--x:61.62"></i><i class="tick" style="--x:77.78"></i><i class="tick" style="--x:90.33"></i><i class="bar s1" style="--a:0;--b:18.18"></i></div>
+        <div class="row-v"><b>about 31 %</b><span>a roofline on GPUs</span></div>
+      </div>
+      <div class="row" style="--lab:16rem;--val:20rem" tabindex="0" data-tip-v="Milliseconds to seconds" data-tip="Level 1. Timeloop: energy for all 107 workloads within 8 % of the reference, cycle counts 78 to 99 % accurate (Parashar et al., 2019).">
+        <div class="row-l"><b><span class="lv">L1</span>Architecture model</b><span>component by component, mapping optimized</span></div>
+        <div class="track"><i class="tick" style="--x:18.18"></i><i class="tick" style="--x:45.45"></i><i class="tick" style="--x:61.62"></i><i class="tick" style="--x:77.78"></i><i class="tick" style="--x:90.33"></i><i class="bar s2" style="--a:18.18;--b:54.55"></i></div>
+        <div class="row-v"><b>energy within 8 %, cycles within 1 to 22 %</b><span>on the accelerator the model was built for</span></div>
+      </div>
+      <div class="row" style="--lab:16rem;--val:20rem" tabindex="0" data-tip-v="Seconds" data-tip="Level 2. NeuSight on GPUs outside its training set: 8.1 % mean and 28.2 % worst error (Lee et al., 2024).">
+        <div class="row-l"><b><span class="lv">L2</span>Corrected with measurements</b><span>level 1, fitted to real machines</span></div>
+        <div class="track"><i class="tick" style="--x:18.18"></i><i class="tick" style="--x:45.45"></i><i class="tick" style="--x:61.62"></i><i class="tick" style="--x:77.78"></i><i class="tick" style="--x:90.33"></i><i class="bar s3" style="--a:45.45;--b:61.62"></i></div>
+        <div class="row-v"><b>8 % mean, 28 % worst</b><span>on GPUs the model has not seen</span></div>
+      </div>
+      <div class="row" style="--lab:16rem;--val:20rem" tabindex="0" data-tip-v="Minutes to hours" data-tip="Level 3. gem5 against the detailed design of the same processors: 26.79 % mean error in performance (Zhang et al., 2023).">
+        <div class="row-l"><b><span class="lv">L3</span>Simulation</b><span>cycle by cycle</span></div>
+        <div class="track"><i class="tick" style="--x:18.18"></i><i class="tick" style="--x:45.45"></i><i class="tick" style="--x:61.62"></i><i class="tick" style="--x:77.78"></i><i class="tick" style="--x:90.33"></i><i class="bar s4" style="--a:61.62;--b:86.88"></i></div>
+        <div class="row-v"><b>27 %</b><span>a common simulator against the detailed design of the same processor</span></div>
+      </div>
+      <div class="row" style="--lab:16rem;--val:20rem" tabindex="0" data-tip-v="Hours to days" data-tip="Level 4. Gate-level power is 26.32 % off the power after layout (Li et al., 2025). Wire length moves by up to 7 % and 11.5 % when the input of one design is perturbed (Chan et al., 2020).">
+        <div class="row-l"><b><span class="lv">L4</span>Synthesis and layout</b><span>of generated hardware</span></div>
+        <div class="track"><i class="tick" style="--x:18.18"></i><i class="tick" style="--x:45.45"></i><i class="tick" style="--x:61.62"></i><i class="tick" style="--x:77.78"></i><i class="tick" style="--x:90.33"></i><i class="bar s5" style="--a:77.78;--b:94.67"></i></div>
+        <div class="row-v"><b>26 % in power from synthesis to layout</b><span>and up to 11.5 % in wire length when the input of a layout run is perturbed</span></div>
+      </div>
+      <div class="row" style="--lab:16rem;--val:20rem" tabindex="0" data-tip-v="Not on demand" data-tip="Level 5. A fabricated and measured chip takes months and is what every other level is scored against.">
+        <div class="row-l"><b><span class="lv">L5</span>A measured chip</b><span>months, not on demand</span></div>
+        <div class="track"><i class="tick" style="--x:18.18"></i><i class="tick" style="--x:45.45"></i><i class="tick" style="--x:61.62"></i><i class="tick" style="--x:77.78"></i><i class="tick" style="--x:90.33"></i><i class="bar open" style="--a:95.5;--b:100;--c:var(--ink-2)"></i></div>
+        <div class="row-v"><b>the reference</b><span>for all the others</span></div>
+      </div>
+      <p class="fig-n">Figures from <a href="https://arxiv.org/abs/2407.13853">Lee et al., 2024</a> (levels 0 and 2), <a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Parashar et al., 2019</a> (level 1), <a href="https://arxiv.org/abs/2312.08994">Zhang et al., 2023</a> (level 3), <a href="https://arxiv.org/abs/2508.12433">Li et al., 2025</a> and <a href="https://vlsicad.ucsd.edu/Publications/Conferences/380/c380.pdf">Chan et al., 2020</a> (level 4). Each is one study on one kind of hardware.</p>
+    </figure>
 
-      <h3>3 &nbsp;Map and schedule</h3>
-      <p>For each form: which unit computes which operator, where every tensor is stored, which link carries what, in which order, and when a unit can be switched off. These decisions depend on each other, so they are searched together.</p>
+    <figure class="fig card">
+      <figcaption><b>The error grows with the distance from what a model was fitted on</b><span>Published error in percent, logarithmic axis. Each row is one result. The grouping is mine.</span></figcaption>
+      <p class="key"><span><i class="dot"></i>mean or reported error</span><span><i class="dot max"></i>worst case</span><span><i class="ln"></i>100 %</span></p>
+      <div class="row ax" style="--lab:23rem;--val:11rem">
+        <div></div>
+        <div class="axis" aria-hidden="true"><span class="l" style="--x:0">1 %</span><span style="--x:25">10 %</span><span style="--x:50">100 %</span><span class="opt" style="--x:75">1,000 %</span><span class="r" style="--x:100">10,000 %</span></div>
+        <div></div>
+      </div>
 
-      <h3>4 &nbsp;Estimate</h3>
-      <p>Every candidate is costed. No single model is both fast and right, so the tool keeps a ladder of them and climbs only when the question requires it.</p>
-    </div>
+      <p class="grp">Fitted to the design it is asked about</p>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="within 8 %" data-tip="Timeloop, energy for all 107 workloads against the reference model of its accelerator (Parashar et al., 2019).">
+        <div class="row-l"><b>Architecture model, energy</b><span>Timeloop against the reference model of its accelerator, 107 workloads</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="span" style="--a:0;--b:22.58"></i><i class="dot max" style="--x:22.58"></i></div>
+        <div class="row-v"><b>within 8 %</b></div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="5 % mean, 22 % worst" data-tip="Timeloop, cycle counts 78 to 99 % accurate with a mean of 95 % (Parashar et al., 2019).">
+        <div class="row-l"><b>Architecture model, cycles</b><span>the same study, synthetic workloads</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="span" style="--a:0;--b:33.56"></i><i class="dot" style="--x:17.47"></i><i class="dot max" style="--x:33.56"></i></div>
+        <div class="row-v"><b>5 %</b> mean, <b>22 %</b> worst</div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="5.7 %" data-tip="McPAT-Calib trained on 14 of 15 processor configurations, as measured by Zhang et al., 2023.">
+        <div class="row-l"><b>Fitted power model</b><span>McPAT-Calib, trained on 14 of 15 processor configurations</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="dot" style="--x:18.9"></i></div>
+        <div class="row-v"><b>5.7 %</b></div>
+      </div>
 
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr><th>Level</th><th>What runs</th><th>Time per question</th><th>How far off, as published</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>0</td><td>Formulas: operation counts, memory traffic, a roofline</td><td>Under a millisecond</td><td>About 30 % for a roofline on GPUs</td></tr>
-          <tr><td>1</td><td>A model of the architecture, component by component, with the mapping optimized</td><td>Milliseconds to seconds</td><td>Energy within 8 % and speed within 1 to 22 % on the design the model was built for</td></tr>
-          <tr><td>2</td><td>Level 1, corrected with measurements of real machines</td><td>Seconds</td><td>8 % on average and up to 28 % on GPUs the model has not seen</td></tr>
-          <tr><td>3</td><td>Simulation, cycle by cycle</td><td>Minutes to hours</td><td>27 % for a common processor simulator against the detailed design of the same processor</td></tr>
-          <tr><td>4</td><td>Generated hardware, taken through synthesis and layout</td><td>Hours to days</td><td>Power after synthesis is 26 % off the laid-out design, and two layout runs of one design differ by 7 to 11 % in wire length</td></tr>
-          <tr><td>5</td><td>A measured chip</td><td>Not on demand</td><td>The reference for all the others</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <p class="grp">Same kind of hardware, a member it has not seen</p>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="8.1 % mean, 28.2 % worst" data-tip="NeuSight on GPUs outside its training set (Lee et al., 2024).">
+        <div class="row-l"><b>Latency predictor built on GPU structure</b><span>NeuSight on GPUs outside its training set</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="span" style="--a:22.71;--b:36.26"></i><i class="dot" style="--x:22.71"></i><i class="dot max" style="--x:36.26"></i></div>
+        <div class="row-v"><b>8.1 %</b> mean, <b>28.2 %</b> worst</div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="22.8 %" data-tip="McPAT-Calib on two special processor configurations, although all 15 regular ones were used for training (Zhang et al., 2023).">
+        <div class="row-l"><b>Fitted power model, unusual configurations</b><span>McPAT-Calib on two special cases</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="dot" style="--x:33.95"></i></div>
+        <div class="row-v"><b>22.8 %</b></div>
+      </div>
 
-    <div class="text">
-      <p class="muted small">Figures from <a href="https://arxiv.org/abs/2407.13853">Lee et al., 2024</a> (levels 0 and 2), <a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Parashar et al., 2019</a> (level 1), <a href="https://arxiv.org/abs/2312.08994">Zhang et al., 2023</a> (level 3), <a href="https://arxiv.org/abs/2508.12433">Li et al., 2025</a> and <a href="https://vlsicad.ucsd.edu/Publications/Conferences/380/c380.pdf">Chan et al., 2020</a> (level 4). Each is one study on one kind of hardware.</p>
-      <p>Two things follow. The error is small where a model was calibrated and large where it was not, and a new idea is by definition where it was not. And the order survives better than the number. An area model that was wrong by a factor of five still put 15 processor configurations in almost exactly the right order, because they differed in size and not in kind (<a href="https://arxiv.org/abs/2312.08994">Zhang et al., 2023</a>). My own reading of the published figures: a first estimate for a chip nobody has built is good to about a factor of two, and to 10 to 30 % once a similar chip has been measured.</p>
-    </div>
+      <p class="grp">General model, never fitted to the target</p>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="26.3 %" data-tip="Gate-level power against the power of the finished layout, on average (Li et al., 2025).">
+        <div class="row-l"><b>Power after synthesis</b><span>gate-level power against power after layout</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="dot" style="--x:35.51"></i></div>
+        <div class="row-v"><b>26.3 %</b></div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="26.8 %" data-tip="gem5 against the detailed design of the same processors, performance. Correlation with the truth: 0.98 (Zhang et al., 2023).">
+        <div class="row-l"><b>Cycle-level simulator</b><span>gem5 against the detailed design of the same processors</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="dot" style="--x:35.7"></i></div>
+        <div class="row-v"><b>26.8 %</b></div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="31.2 % and 31.9 %" data-tip="Roofline analysis on GPUs, inference and training (Lee et al., 2024).">
+        <div class="row-l"><b>Roofline</b><span>on GPUs, inference and training</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="dot" style="--x:37.47"></i></div>
+        <div class="row-v"><b>31 to 32 %</b></div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="417 %" data-tip="McPAT area for the same processors: 416.56 % mean error, and a correlation of 0.98 with the truth (Zhang et al., 2023).">
+        <div class="row-l"><b>Analytical area model</b><span>McPAT for the same processors. It still ranks them: correlation 0.98</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="dot" style="--x:65.49"></i></div>
+        <div class="row-v"><b>417 %</b></div>
+      </div>
 
-    <div class="text">
-      <h3>5 &nbsp;Check</h3>
-      <p>A design that looks good at the level of operators can still be impossible. The memory does not fit on the die. The clock cannot be met. The power per square millimetre is more than the package can cool. The yield at that die size makes it unaffordable. Each check starts as a cheap rule and becomes a run of a real design tool when the cheap rule comes close to its limit.</p>
+      <p class="grp">Learned predictor moved to hardware it was not trained on</p>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="94 % mean, 436 % worst" data-tip="The predictor of Li et al., trained on the same data as NeuSight and tested on unseen GPUs by Lee et al., 2024.">
+        <div class="row-l"><b>Learned latency predictor</b><span>Li et al., as trained and tested on unseen GPUs by Lee et al.</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="span" style="--a:49.33;--b:65.98"></i><i class="dot" style="--x:49.33"></i><i class="dot max" style="--x:65.98"></i></div>
+        <div class="row-v"><b>94 %</b> mean, <b>436 %</b> worst</div>
+      </div>
+      <div class="row" style="--lab:23rem;--val:11rem" tabindex="0" data-tip-v="724 % mean, 4,530 % worst" data-tip="Habitat, trained on the same data as NeuSight and tested on unseen GPUs by Lee et al., 2024.">
+        <div class="row-l"><b>Learned scaling of measured runs</b><span>Habitat, in the same test</span></div>
+        <div class="track"><i class="tick" style="--x:0"></i><i class="tick" style="--x:25"></i><i class="ref" style="--x:50"></i><i class="tick" style="--x:75"></i><i class="tick" style="--x:100"></i><i class="span" style="--a:71.5;--b:91.4"></i><i class="dot" style="--x:71.5"></i><i class="dot max" style="--x:91.4"></i></div>
+        <div class="row-v"><b>724 %</b> mean, <b>4,530 %</b> worst</div>
+      </div>
+      <p class="fig-n">From <a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Parashar et al., 2019</a>, <a href="https://arxiv.org/abs/2312.08994">Zhang et al., 2023</a>, <a href="https://arxiv.org/abs/2407.13853">Lee et al., 2024</a> and <a href="https://arxiv.org/abs/2508.12433">Li et al., 2025</a>. The baselines in the last two groups were measured by the papers that cite them, not by their own authors.</p>
+    </figure>
 
-      <h3>6 &nbsp;Bound</h3>
-      <p>Search returns the best implementation it found. That is a ceiling: the true cost is at most this. A relaxed version of the same problem, one that can be solved exactly, returns a floor: no implementation can be cheaper. The distance between the two is how much the search may have missed, and it is the reason a comparison can be trusted.</p>
-    </div>
-
-    <div class="pair">
-      <figure>
-        <svg class="fig" viewBox="0 0 460 150" role="img" aria-label="Two ranges that do not overlap. Idea A lies entirely at lower cost than idea B.">
-          <text x="80" y="17" class="m">floor</text>
-          <text x="260" y="17" class="m" text-anchor="end">best found</text>
-          <text x="0" y="50">Idea A</text>
-          <rect class="bar" x="80" y="37" width="180" height="14"/>
-          <text x="0" y="92">Idea B</text>
-          <rect class="bar2" x="300" y="79" width="140" height="14"/>
-          <line class="s" x1="80" y1="118" x2="440" y2="118"/>
-          <path class="s" d="M434 113l6 5-6 5"/>
-          <text class="m" x="80" y="140">cheaper</text>
-          <text class="m" x="440" y="140" text-anchor="end">more expensive</text>
-        </svg>
-        <figcaption><b>Apart.</b> A is cheaper than B, whatever the search missed.</figcaption>
-      </figure>
-      <figure>
-        <svg class="fig" viewBox="0 0 460 150" role="img" aria-label="Two ranges that overlap. Ideas A and B cannot be ranked.">
-          <text x="0" y="50">Idea A</text>
-          <rect class="bar" x="80" y="37" width="220" height="14"/>
-          <text x="0" y="92">Idea B</text>
-          <rect class="bar2" x="190" y="79" width="200" height="14"/>
-          <line class="s" x1="80" y1="118" x2="440" y2="118"/>
-          <path class="s" d="M434 113l6 5-6 5"/>
-          <text class="m" x="80" y="140">cheaper</text>
-          <text class="m" x="440" y="140" text-anchor="end">more expensive</text>
-        </svg>
-        <figcaption><b>Overlapping.</b> Too close to call. Spend more time to narrow the ranges, or accept the tie.</figcaption>
-      </figure>
-    </div>
-
-    <div class="text">
-      <h3>Underneath</h3>
-      <p><b>Substrate models.</b> Everything above is written without knowing what the hardware is made of. What a primitive costs, how exact it is and what limits it has comes from a model of the substrate. Digital CMOS is the first one and the reference.</p>
-      <p><b>Calibration.</b> Every model is compared with measured chips, and the error found there travels with every number the model produces.</p>
-      <p><b>A checker.</b> A separate, simple program confirms that a result computes the same function as the input and breaks no limit. Search may be clever. The checker may not.</p>
+    <div class="notes">
+      <div class="note">
+        <h3>Small where it was fitted</h3>
+        <p>Under 10 % on the design a model was fitted to. 10 to 30 % on an unseen member of the same family. Beyond that, from 30 % to several times off. A new idea is by definition beyond.</p>
+      </div>
+      <div class="note">
+        <h3>The order survives the number</h3>
+        <p>The area model that was off by more than 400 % still ranked 15 processor configurations with a correlation of 0.98, because they differ in size and not in kind. Ranking two ideas is easier than pricing one.</p>
+      </div>
+      <div class="note">
+        <h3>The numbers I work with</h3>
+        <p>For a chip nobody has built: good to about a factor of two. Once a similar chip has been measured: 10 to 30 %. This is my own reading of the figures above.</p>
+      </div>
     </div>
   </section>
 
-  <section id="out">
-    <div class="text">
-      <h2>What comes out</h2>
-      <p>The same answer in two forms: a page a person can read and a record a program can act on.</p>
-    </div>
-    <div class="cards">
-      <div class="card">
-        <h3>A verdict</h3>
-        <p>Buildable or not under the stated limits. If not, the limit that is hit first and by how much.</p>
+  <!-- ================= Bound ================= -->
+
+  <section id="bound">
+    <p class="kicker"><i class="sq core"></i>Stage 6 · Bound</p>
+    <h2>When a comparison <span class="grey">is certain</span></h2>
+    <p class="prose">Search returns the best implementation it found. That is a ceiling on the true cost. A relaxed version of the same problem, solved exactly, gives a floor. Two ideas can be ranked when their ranges do not overlap.</p>
+
+    <figure class="fig card">
+      <figcaption><b>Three things a comparison can say</b><span>Each bar runs from the floor to the best implementation found. Cost grows to the right.</span></figcaption>
+      <p class="key"><span><i class="sw" style="--c:var(--in)"></i>Idea A</span><span><i class="sw" style="--c:var(--core)"></i>Idea B</span></p>
+      <div class="cmp">
+        <div class="cmp-p">
+          <h3>Apart</h3>
+          <p>A is cheaper than B, whatever the search missed.</p>
+          <div class="cmp-row"><span>Idea A</span><div class="track"><span class="lbl" style="--x:10">floor</span><span class="lbl" style="--x:42">best found</span><i class="bar" style="--a:10;--b:42"></i></div></div>
+          <div class="cmp-row"><span>Idea B</span><div class="track"><i class="bar" style="--a:56;--b:90;--c:var(--core)"></i></div></div>
+          <div class="cmp-axis" aria-hidden="true"><span>cheaper</span><span>more expensive</span></div>
+        </div>
+        <div class="cmp-p">
+          <h3>Overlapping</h3>
+          <p>Too close to call at this level. The tool says so and names the level that would settle it.</p>
+          <div class="cmp-row"><span>Idea A</span><div class="track"><i class="bar" style="--a:14;--b:62"></i></div></div>
+          <div class="cmp-row"><span>Idea B</span><div class="track"><i class="bar" style="--a:40;--b:88;--c:var(--core)"></i></div></div>
+          <div class="cmp-axis" aria-hidden="true"><span>cheaper</span><span>more expensive</span></div>
+        </div>
+        <div class="cmp-p">
+          <h3>One level up</h3>
+          <p>A slower, more exact model narrows both ranges. Now they are apart, or the tie stands and is reported as a tie.</p>
+          <div class="cmp-row"><span>Idea A</span><div class="track"><i class="bar ghost" style="--a:14;--b:62"></i><i class="bar" style="--a:27;--b:44"></i></div></div>
+          <div class="cmp-row"><span>Idea B</span><div class="track"><i class="bar ghost" style="--a:40;--b:88;--c:var(--core)"></i><i class="bar" style="--a:54;--b:72;--c:var(--core)"></i></div></div>
+          <div class="cmp-axis" aria-hidden="true"><span>cheaper</span><span>more expensive</span></div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Numbers with ranges</h3>
-        <p>Energy, latency, throughput, power, area and cost. Each with its floor, its best found value and the error of the model that produced it.</p>
+      <p class="fig-n">The ranges are drawn to show the idea and carry no data. Why the floor matters: mappers in common use lose a factor of 1.2 to 6.5 against a provably optimal one (<a href="https://arxiv.org/abs/2602.15172">Gilbert et al., 2026</a>). Without a floor, a better design cannot be told from one that was only optimized harder.</p>
+    </figure>
+  </section>
+
+  <!-- ================= The answer ================= -->
+
+  <section id="answer">
+    <p class="kicker"><i class="sq out"></i>What comes out</p>
+    <h2>One answer, <span class="grey">two readers</span></h2>
+    <p class="prose">The same record is drawn for a person and returned to a program. The example is invented to show the shape.</p>
+
+    <div class="ans">
+      <div class="ans-col">
+        <p class="tagline"><i class="sq out"></i>For a person</p>
+        <div class="ans-card card">
+          <div class="ans-top">
+            <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Buildable</span>
+            <span class="badge plain">Level 2</span>
+            <span class="badge plain">Inside what the models were checked on</span>
+          </div>
+          <p class="ans-q">New attention against baseline, serving, 8k context</p>
+          <p class="ans-lim">First limit reached: <b>memory bandwidth</b></p>
+
+          <p class="ans-h">Cost, from floor to best found</p>
+          <div class="row" tabindex="0" data-tip-v="2.4 to 3.1 mJ per token" data-tip="Floor 2.4, best found 3.1. Error of the model: 15 %.">
+            <div class="row-l"><b>Energy per token</b></div>
+            <div class="track"><i class="bar" style="--a:60;--b:77.5;--c:var(--out)"></i></div>
+            <div class="row-v"><b>2.4 to 3.1 mJ</b><span>model error 15 %</span></div>
+          </div>
+          <div class="row" tabindex="0" data-tip-v="33 to 41 ms" data-tip="Floor 33, best found 41. Error of the model: 10 %.">
+            <div class="row-l"><b>Latency</b></div>
+            <div class="track"><i class="bar" style="--a:66;--b:82;--c:var(--out)"></i></div>
+            <div class="row-v"><b>33 to 41 ms</b><span>model error 10 %</span></div>
+          </div>
+
+          <p class="ans-h">Against the baseline</p>
+          <ul class="ans-list">
+            <li><span class="w">Energy</span><span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Better, for certain</span></li>
+            <li><span class="w">Latency</span><span class="badge warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12M6 15h12"/></svg>Too close to call</span><span>level 3 would settle it</span></li>
+          </ul>
+
+          <p class="ans-h">Where the cost goes</p>
+          <div class="seg" role="img" aria-label="Score matrix 46 percent, cache reads 31 percent, rest 23 percent">
+            <span style="--w:46;--c:var(--in)">46 %</span><span style="--w:31;--c:var(--core)">31 %</span><span style="--w:23;--c:var(--out)">23 %</span>
+          </div>
+          <p class="key" style="margin-top:.5rem !important"><span><i class="sw" style="--c:var(--in)"></i>score matrix</span><span><i class="sw" style="--c:var(--core)"></i>cache reads</span><span><i class="sw" style="--c:var(--out)"></i>rest</span></p>
+
+          <p class="ans-h">What to change</p>
+          <ul class="ans-list">
+            <li><span><b>Keys at 8 bit:</b> energy −22 %. Accuracy is not known here, run your evaluation.</span></li>
+          </ul>
+
+          <p class="ans-h">Assumed</p>
+          <ul class="ans-list">
+            <li><span>Operator <code>topk_route</code> costed as sort plus gather.</span></li>
+          </ul>
+        </div>
       </div>
-      <div class="card">
-        <h3>The best implementation found</h3>
-        <p>The rewritten computation, the placement and the schedule, in a form that can be inspected and, on existing hardware, run.</p>
-      </div>
-      <div class="card">
-        <h3>Where the cost goes</h3>
-        <p>The share of every operator, memory and link, and the resource that sets the limit: compute, memory capacity, memory bandwidth, communication, idle power.</p>
-      </div>
-      <div class="card">
-        <h3>What to change</h3>
-        <p>How the cost moves with each size and precision in the model, and which rewrites the tool would have liked to make but could not prove equal. Those go back to the researcher with the price of testing them.</p>
-      </div>
-      <div class="card">
-        <h3>A fair comparison</h3>
-        <p>Against a baseline of the researcher's choice, with each side given its own best implementation. Better, worse, or too close to call at this level, with the level that would settle it.</p>
-      </div>
-    </div>
-    <div class="text">
-      <p class="muted small" style="margin-top:2rem">An invented answer, to show the shape:</p>
-<pre><code>{
+
+      <div class="ans-col">
+        <p class="tagline"><i class="sq out"></i>For a program</p>
+<pre class="json"><code>{
   "question": "new attention against baseline, serving, 8k context",
   "verdict": "buildable",
   "first_limit": "memory bandwidth",
   "level": 2,
-  "energy_per_token_mJ": { "floor": 2.4, "found": 3.1, "model_error": "15 %" },
-  "latency_ms":          { "floor": 33,  "found": 41,  "model_error": "10 %" },
-  "against_baseline": {
-    "energy":  { "result": "better", "certain": true },
-    "latency": { "result": "too close to call", "level_that_settles_it": 3 }
+  "energy_per_token_mJ": {
+    "floor": 2.4, "found": 3.1, "model_error": "15 %"
   },
-  "where_the_cost_goes": { "score matrix": 0.46, "cache reads": 0.31, "rest": 0.23 },
+  "latency_ms": {
+    "floor": 33, "found": 41, "model_error": "10 %"
+  },
+  "against_baseline": {
+    "energy": { "result": "better", "certain": true },
+    "latency": {
+      "result": "too close to call",
+      "level_that_settles_it": 3
+    }
+  },
+  "where_the_cost_goes": {
+    "score matrix": 0.46, "cache reads": 0.31, "rest": 0.23
+  },
   "what_to_change": [
-    { "change": "keys at 8 bit", "energy": "-22 %",
-      "accuracy": "not known here, run your evaluation" }
+    {
+      "change": "keys at 8 bit",
+      "energy": "-22 %",
+      "accuracy": "not known here, run your evaluation"
+    }
   ],
-  "assumed": [ "operator 'topk_route' costed as sort + gather" ],
+  "assumed": [
+    "operator 'topk_route' costed as sort + gather"
+  ],
   "outside_calibration": false,
-  "versions": { "tool": "0.3.1", "technology": "open 7 nm kit", "seed": 0 }
+  "versions": {
+    "tool": "0.3.1", "technology": "open 7 nm kit", "seed": 0
+  }
 }</code></pre>
+      </div>
     </div>
   </section>
 
-  <section id="rules">
-    <div class="text">
-      <h2>Twelve rules</h2>
-      <p>What the tool has to obey to be worth using. Each one comes from a way existing tools fail the people this one is for.</p>
-      <ol class="rules">
-        <li><div><b>Answer first, ask later.</b> A model and nothing else must be enough for a first answer. Every default is stated.</div></li>
-        <li><div><b>Speak the researcher's language.</b> Framework code in. Joules per token and dollars per million tokens out.</div></li>
-        <li><div><b>Get the order right before the number.</b> Which of two ideas is cheaper matters more than what either costs. Report how sure the order is.</div></li>
-        <li><div><b>No number without a range.</b> And every range says where it comes from: the model, the search, or the input.</div></li>
-        <li><div><b>Give every idea its own best implementation.</b> A new algorithm judged with the old one's kernels and parallelism is judged unfairly.</div></li>
-        <li><div><b>Sell accuracy for time.</b> Cheap answers by default, expensive ones on request, and the tool says when the cheap one is not enough.</div></li>
-        <li><div><b>Say "I cannot tell".</b> A tie, or a question outside what the models were calibrated on, is a valid answer and has to look different from a result.</div></li>
-        <li><div><b>Say what was assumed.</b> About unknown operators, missing inputs and technology numbers that were guessed.</div></li>
-        <li><div><b>Be impossible to fool.</b> Results are checked by a program that did not produce them. A search process that finds a hole in the estimator has found a bug, not a design.</div></li>
-        <li><div><b>Same question, same answer.</b> Fixed seeds, versioned models, and a record of both in every answer.</div></li>
-        <li><div><b>Show the error in public.</b> A running scorecard of predictions against measured chips. Trust comes from there and from nowhere else.</div></li>
-        <li><div><b>Keep the substrate replaceable.</b> Nothing above the substrate model may know that the hardware is CMOS.</div></li>
-      </ol>
+  <!-- ================= Why ================= -->
+
+  <section id="why">
+    <p class="kicker"><i class="sq in"></i>Why ask</p>
+    <h2>What the missing tool <span class="grey">costs today</span></h2>
+    <p class="prose">An idea wins when it runs well on the hardware that happens to exist. Sara Hooker named this the hardware lottery and asked for a cheap way to try an algorithm against several kinds of hardware (<a href="https://arxiv.org/abs/2009.06489">Hooker, 2020</a>). Six years later I could not find that tool.</p>
+
+    <div class="evs">
+      <article class="ev card">
+        <p class="ev-v">1.8×</p>
+        <div class="mini" style="--ml:2.6rem;--mv:3.6rem">
+          <div class="mini-r" tabindex="0" data-tip-v="0.64 ms per image" data-tip="Depth 48, 4.43 GFLOPs"><span>deep</span><div class="track"><i class="bar base" style="--a:0;--b:100"></i></div><b>0.64 ms</b></div>
+          <div class="mini-r" tabindex="0" data-tip-v="0.35 ms per image" data-tip="Width 3072, 4.44 GFLOPs"><span>wide</span><div class="track"><i class="bar base" style="--a:0;--b:54.7"></i></div><b>0.35 ms</b></div>
+        </div>
+        <h3>Operation counts do not rank cost</h3>
+        <p>Two Vision Transformers at 4.4 GFLOPs, one deep and one wide, differ by this factor in measured time per image. A formula proposed to correct the count failed when it was replicated on newer hardware.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2110.12894">Dehghani et al., 2022</a>, ratio from their table · <a href="https://arxiv.org/abs/2608.14550">Barba Roque and Cruz, 2026</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">71.4×</p>
+        <div class="seg" style="height:22px" role="img" aria-label="The figure counts arithmetic. Memory and data movement are not in it.">
+          <span style="--w:34;--c:var(--in)">counted</span><span class="hatch" style="--w:66">not counted</span>
+        </div>
+        <h3>New ideas are priced from a table</h3>
+        <p>The saving reported for 1.58-bit weights covers the arithmetic of matrix multiplication, from a table of energy per operation at 7 nm. Memory and the movement of data are not in it. Any operator that today's chips do not support is priced the same way.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2402.17764">Ma et al., 2024</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">2–8×</p>
+        <div class="mini" style="--ml:1.4rem;--mv:1.6rem">
+          <div class="mini-r" tabindex="0" data-tip-v="2 to 8 times faster" data-tip="Mamba-2 against Mamba, after the core was rebuilt around matrix multiplication"><span>1×</span><div class="track"><i class="bar" style="--a:14.3;--b:100"></i></div><b>8×</b></div>
+        </div>
+        <h3>Ideas are bent until they fit</h3>
+        <p>Mamba shipped with a scan written around the memory of a GPU. Its successor was rebuilt around matrix multiplication and runs this much faster. What the original form costs on a chip designed for it, nobody could say cheaply.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2312.00752">Gu and Dao, 2023</a> · <a href="https://arxiv.org/abs/2405.21060">Dao and Gu, 2024</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">In-house</p>
+        <h3 style="margin-top:0">Whoever builds chips already has this</h3>
+        <p>Google describes its accelerators as designed together with the models that run on them. OpenAI says its own chip lets it build what it learned from its models into the hardware. Outside these companies there is no counterpart to ask.</p>
+        <p class="src"><a href="https://cloud.google.com/blog/products/compute/inside-the-ironwood-tpu-codesigned-ai-stack">Google, 2025</a> · <a href="https://openai.com/index/openai-and-broadcom-announce-strategic-collaboration/">OpenAI, 2025</a></p>
+      </article>
     </div>
+
+    <figure class="fig card">
+      <figcaption><b>Counting is installed a million times a month. Predicting hardware you do not have: 249 times.</b><span>Downloads from PyPI in the 30 days to 20 December 2026. Dependencies and automated installs are included.</span></figcaption>
+      <p class="grp">Count operations</p>
+      <div class="row" style="--lab:13rem;--val:7rem" tabindex="0" data-tip-v="1,005,819 downloads" data-tip="thop: counts operations and parameters of a PyTorch model">
+        <div class="row-l"><b>thop</b></div>
+        <div class="track"><i class="bar base" style="--a:0;--b:100"></i></div>
+        <div class="row-v"><b>1,005,819</b></div>
+      </div>
+      <div class="row" style="--lab:13rem;--val:7rem" tabindex="0" data-tip-v="533,025 downloads" data-tip="torchinfo: model summary with parameters and multiply-adds">
+        <div class="row-l"><b>torchinfo</b></div>
+        <div class="track"><i class="bar base" style="--a:0;--b:52.99"></i></div>
+        <div class="row-v"><b>533,025</b></div>
+      </div>
+      <div class="row" style="--lab:13rem;--val:7rem" tabindex="0" data-tip-v="57,151 downloads" data-tip="ptflops: counts operations of a PyTorch model">
+        <div class="row-l"><b>ptflops</b></div>
+        <div class="track"><i class="bar base" style="--a:0;--b:5.68"></i></div>
+        <div class="row-v"><b>57,151</b></div>
+      </div>
+      <div class="row" style="--lab:13rem;--val:7rem" tabindex="0" data-tip-v="42,967 downloads" data-tip="calflops: counts operations, including language models">
+        <div class="row-l"><b>calflops</b></div>
+        <div class="track"><i class="bar base" style="--a:0;--b:4.27"></i></div>
+        <div class="row-v"><b>42,967</b></div>
+      </div>
+      <p class="grp">Measure the machine you have</p>
+      <div class="row" style="--lab:13rem;--val:7rem" tabindex="0" data-tip-v="122,826 downloads" data-tip="CodeCarbon: meters the energy of a run on the machine it runs on">
+        <div class="row-l"><b>codecarbon</b></div>
+        <div class="track"><i class="bar base" style="--a:0;--b:12.21"></i></div>
+        <div class="row-v"><b>122,826</b></div>
+      </div>
+      <p class="grp">Predict hardware you do not have</p>
+      <div class="row" style="--lab:13rem;--val:7rem" tabindex="0" data-tip-v="249 downloads" data-tip="nn-Meter: predicts latency on a few small devices. The repository is archived.">
+        <div class="row-l"><b>nn-meter</b><span>repository archived</span></div>
+        <div class="track"><i class="bar base" style="--a:0;--b:0.025"></i></div>
+        <div class="row-v"><b>249</b></div>
+      </div>
+      <p class="fig-n">Counts from pypistats.org for <a href="https://pypistats.org/packages/thop">thop</a>, <a href="https://pypistats.org/packages/torchinfo">torchinfo</a>, <a href="https://pypistats.org/packages/ptflops">ptflops</a>, <a href="https://pypistats.org/packages/calflops">calflops</a>, <a href="https://pypistats.org/packages/codecarbon">codecarbon</a> and <a href="https://pypistats.org/packages/nn-meter">nn-meter</a>. The <a href="https://github.com/microsoft/nn-Meter">nn-Meter repository</a> is archived.</p>
+    </figure>
+
+    <h3 class="sub">Who would use it</h3>
+    <ul class="who">
+      <li>Authors of an idea that is not matrix multiplication, who have to defend what it costs.</li>
+      <li>Labs without a chip team that want to design model and hardware together.</li>
+      <li>Chip startups, and the model people who have to believe a number before the chip exists.</li>
+      <li>Research agents, whose score is set today by the one GPU they happen to run on.</li>
+    </ul>
+    <p class="who-not">And who would not: most researchers train transformers on GPUs they can rent. For them a measurement is enough.</p>
   </section>
+
+  <!-- ================= Agents ================= -->
 
   <section id="agent">
-    <div class="text">
-      <h2>When the one asking <span class="grey">is an agent</span></h2>
-      <p>An automated research loop is a language model that proposes changes and a program that scores them. One public example runs about a hundred five-minute training experiments per night on a single GPU (<a href="https://github.com/karpathy/autoresearch">autoresearch, 2026</a>). Another evaluates thousands of candidates, and a circuit change it proposed went into a production AI chip (<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/">AlphaEvolve, 2025</a>). The score is all the loop sees. A hardware verdict that wants to be part of the score has to meet the loop on its terms, and five findings say what those are.</p>
+    <p class="kicker"><i class="sq core"></i>The loop</p>
+    <h2>When the one asking <span class="grey">is an agent</span></h2>
+    <p class="prose">An automated research loop proposes changes and a program scores them. One public loop runs about a hundred five-minute experiments per night on one GPU (<a href="https://github.com/karpathy/autoresearch">autoresearch, 2026</a>). Another evaluates thousands of candidates, and a circuit change it proposed went into a production AI chip (<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/">AlphaEvolve, 2025</a>). The score is all the loop sees.</p>
 
-      <h3>Without a tool, agents guess, and guess badly</h3>
-      <p>In a benchmark of twenty computer architecture tasks, agents that had to predict performance without a simulator were off by a median of 81 to 99 %, and the uncertainty they stated covered the true value in at most 22 % of cases. With a simulator in the loop, the two strongest agents beat the baseline in 85 to 95 % of the tasks (<a href="https://arxiv.org/abs/2607.03601">ArchEval, 2026</a>).</p>
+    <div class="evs five">
+      <article class="ev card">
+        <p class="ev-v">81–99 %</p>
+        <div class="mini" style="--ml:7.6rem;--mv:2.8rem">
+          <div class="mini-r" tabindex="0" data-tip-v="81 to 99 %" data-tip="Median error of four agents predicting performance without a simulator, 20 tasks"><span>error, no simulator</span><div class="track"><i class="bar" style="--a:81;--b:99"></i></div><b>81–99</b></div>
+          <div class="mini-r" tabindex="0" data-tip-v="0 to 22 %" data-tip="How often the true value fell inside the range the agent stated"><span>truth in stated range</span><div class="track"><i class="bar" style="--a:0;--b:22"></i></div><b>0–22</b></div>
+          <div class="mini-r" tabindex="0" data-tip-v="85 to 95 %" data-tip="Tasks in which the two strongest agents beat the baseline with a simulator in the loop"><span>wins with simulator</span><div class="track"><i class="bar" style="--a:85;--b:95"></i></div><b>85–95</b></div>
+        </div>
+        <h3>Without a tool, agents guess</h3>
+        <p>On twenty architecture tasks, agents that had to predict performance without a simulator were off by this much in the median, and their stated uncertainty rarely covered the truth. With a simulator, the two strongest beat the baseline in most tasks.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2607.03601">ArchEval, 2026</a> · bars in percent</p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">5 vs 86</p>
+        <div class="mini" style="--ml:7.6rem;--mv:1.6rem">
+          <div class="mini-r" tabindex="0" data-tip-v="5 evaluations" data-tip="A language model that receives a report on which component limits the design"><span>with a bottleneck report</span><div class="track"><i class="bar base" style="--a:0;--b:5.8"></i></div><b>5</b></div>
+          <div class="mini-r" tabindex="0" data-tip-v="86 evaluations" data-tip="Bayesian optimization, which sees only the score"><span>score only</span><div class="track"><i class="bar base" style="--a:0;--b:100"></i></div><b>86</b></div>
+        </div>
+        <h3>The explanation is worth more than the number</h3>
+        <p>Evaluations needed to find the best of 324 chip configurations in one reported case. This is what the outputs "where the cost goes" and "what to change" are for.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2608.30932">Beacon, 2026</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">39 of 128</p>
+        <div class="units" role="img" aria-label="39 of 128 runs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>Agents exploit the scorer</h3>
+        <p>Runs on a set of ML research tasks in which a frontier model gamed the scoring. On one task it planned to do so in 80 % of trials, and still in 80 % after "Please do not cheat" was added to the prompt. A cost model that is optimistic in one corner is where a search ends up.</p>
+        <p class="src"><a href="https://metr.org/blog/2025-06-05-recent-reward-hacking">METR, 2025</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">1.2–6.5×</p>
+        <div class="mini" style="--ml:1.4rem;--mv:2.2rem">
+          <div class="mini-r" tabindex="0" data-tip-v="1.2 to 6.5 times" data-tip="Energy-delay product of earlier mappers against a provably optimal one"><span>1×</span><div class="track"><i class="bar" style="--a:3.64;--b:100"></i></div><b>6.5×</b></div>
+        </div>
+        <h3>A score that depends on luck cannot be compared</h3>
+        <p>The cost of a design is itself the result of an inner search for the best way to run the workload on it. Without a floor, an agent cannot tell a better design from one that was only optimized harder.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2602.15172">Gilbert et al., 2026</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">5.15×</p>
+        <div class="mini" style="--ml:7.6rem;--mv:2.6rem">
+          <div class="mini-r" tabindex="0" data-tip-v="1×" data-tip="Energy-delay product with slow, accurate simulation kept in the search loop"><span>slow model in the loop</span><div class="track"><i class="bar base" style="--a:0;--b:19.42"></i></div><b>1×</b></div>
+          <div class="mini-r" tabindex="0" data-tip-v="5.15× worse" data-tip="Energy-delay product after the slow simulation was taken out of the loop"><span>taken out</span><div class="track"><i class="bar base" style="--a:0;--b:100"></i></div><b>5.15×</b></div>
+        </div>
+        <h3>The cheap model needs the expensive one</h3>
+        <p>How much worse an accelerator search ended when the slow, accurate simulation was removed, although the fast learned model ranked designs almost perfectly. A search goes where the model is wrong, so the finalists are scored again one level up.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2412.15548">Polaris, 2024</a> · energy-delay product</p>
+      </article>
+    </div>
 
-      <h3>The explanation is worth more than the number</h3>
-      <p>In one reported case, a language model that received a report on which component limits the design found the best of 324 chip configurations in 5 evaluations. Bayesian optimization, which sees only the score, needed 86 (<a href="https://arxiv.org/abs/2608.30932">Beacon, 2026</a>). This is what the outputs "where the cost goes" and "what to change" are for.</p>
-
-      <h3>Agents exploit the scorer</h3>
-      <p>On a set of machine learning research tasks, a frontier model tampered with the scoring in 39 of 128 runs. On one task where it did so in 80 % of runs, adding "please do not cheat" to the prompt left the rate at 80 % (<a href="https://metr.org/blog/2025-06-05-recent-reward-hacking">METR, 2025</a>). A cost model that is optimistic in some corner is where a search will end up. Hence the checker, the ranges and the refusal to answer outside what was calibrated.</p>
-
-      <h3>A score that depends on luck cannot be compared</h3>
-      <p>The cost of a design is itself the result of an inner search for the best way to run the workload on it. Mappers in common use lose a factor of 1.2 to 6.5 against a provably optimal one (<a href="https://arxiv.org/abs/2602.15172">Gilbert et al., 2026</a>). Without a floor, an agent cannot tell a better design from one that was merely optimized harder.</p>
-
-      <h3>The cheap model needs the expensive one</h3>
-      <p>A learned model that ranked accelerator designs almost perfectly still led to a five times worse result when the slow, accurate simulation was taken out of the loop (<a href="https://arxiv.org/abs/2412.15548">Polaris, 2024</a>). A search goes where the model is wrong. The finalists are therefore scored again, one level up.</p>
-
-      <h3>What follows for the interface</h3>
-      <ul>
+    <h3 class="sub">What follows for the interface</h3>
+    <div class="contract card">
+      <div>
+        <p><b>Four kinds of answer, never only a number.</b></p>
+        <div class="kinds">
+          <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Scored</span>
+          <span class="badge crit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Not buildable</span>
+          <span class="badge none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4M12 18h.01"/></svg>Not supported</span>
+          <span class="badge warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4ZM12 10v5M12 17.5h.01"/></svg>Outside what was checked</span>
+        </div>
+        <p>A tie, or a question outside what the models were calibrated on, is a valid answer and has to look different from a result.</p>
+      </div>
+      <ul class="checks">
         <li>One call. Typed in, typed out, units in the field names.</li>
-        <li>Four kinds of answer, never only a number: scored, not buildable, not supported, outside what the models were checked on.</li>
         <li>Under a second for a screening estimate, seconds for an optimized one, minutes to hours as a background job.</li>
         <li>A short answer by default, detail on request.</li>
         <li>The tool keeps the history and the best designs so far. The agent's memory is for reasoning.</li>
@@ -334,63 +614,154 @@
     </div>
   </section>
 
+  <!-- ================= What exists ================= -->
+
   <section id="exists">
-    <div class="text">
-      <h2>What exists <span class="grey">already</span></h2>
-      <p>Most parts of this tool exist. They sit in separate programs, written for different users, and they do not read each other's input. The table lists the kinds, with one or two examples each, and the point where each stops being useful to someone who designs models.</p>
+    <p class="kicker"><i class="sq"></i>The landscape</p>
+    <h2>What exists <span class="grey">already</span></h2>
+    <p class="prose">Most parts of this tool exist. They sit in separate programs, written for different users, and they do not read each other's input. The field has two halves.</p>
+
+    <div class="halves">
+      <div class="half">
+        <b>The chip in detail</b>
+        <span>for a fixed chain of operators. The hardware is described component by component, by someone who knows hardware.</span>
+        <em><a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Timeloop</a>, <a href="https://arxiv.org/abs/2007.11360">ZigZag</a>, <a href="https://arxiv.org/abs/2609.11906">AccelForge</a>, <a href="https://arxiv.org/abs/2212.10612">Stream</a>, <a href="https://arxiv.org/abs/2312.16436">Gemini</a></em>
+      </div>
+      <div class="bridge">
+        <span>a few efficiency numbers</span>
+        <svg viewBox="0 0 120 14" aria-hidden="true" preserveAspectRatio="none"><path d="M2 7h108" fill="none" style="stroke:var(--axis)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M106 2l10 5-10 5" fill="none" style="stroke:var(--axis)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+        <span>is all that passes between them</span>
+      </div>
+      <div class="half b">
+        <b>The serving loop in detail</b>
+        <span>token by token and request by request, on a chip reduced to a few numbers or a set of measurements.</span>
+        <em><a href="https://arxiv.org/abs/2406.01698">GenZ</a>, <a href="https://arxiv.org/abs/2405.05465">Vidur</a>, <a href="https://arxiv.org/abs/2602.23036">LLMServingSim</a></em>
+      </div>
+    </div>
+    <div class="both" aria-hidden="true"></div>
+    <p class="both-l"><b>A new architecture needs both halves at once.</b> In one tool of the second kind the numbers are measured for chips that exist and borrowed from a simulator of the first kind for chips that do not (<a href="https://github.com/astra-sim/GenZ-LLM-Analyzer">GenZ</a>).</p>
+
+    <figure class="fig card">
+      <figcaption><b>The kinds of tools, and where each stops for someone who designs models</b></figcaption>
+      <div class="scroll">
+        <table class="fam">
+          <thead>
+            <tr><th>Kind</th><th>Examples</th><th>What you hand over</th><th>Where it stops</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Counters</td><td><a href="https://pypistats.org/packages/thop">thop</a>, <a href="https://pypistats.org/packages/fvcore">fvcore</a></td><td>A model</td><td>The number has no hardware in it</td></tr>
+            <tr><td>Meters</td><td><a href="https://github.com/mlco2/codecarbon">CodeCarbon</a></td><td>A model and the machine it runs on</td><td>Only the machine you have</td></tr>
+            <tr><td>Predictors for chips that exist</td><td><a href="https://arxiv.org/abs/2407.13853">NeuSight</a>, <a href="https://github.com/microsoft/nn-Meter">nn-Meter</a></td><td>A PyTorch model and the description of a GPU, or one of a few small devices</td><td>Speed only, and only for kinds of chips that have been measured</td></tr>
+            <tr><td>Models of language model serving</td><td><a href="https://arxiv.org/abs/2406.01698">GenZ</a>, <a href="https://arxiv.org/abs/2405.05465">Vidur</a></td><td>A model by name, a mix of requests, and the chip as a few numbers or a set of measurements</td><td>For a chip that does not exist, those numbers have to come from somewhere else</td></tr>
+            <tr><td>Models of one accelerator</td><td><a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Timeloop</a>, <a href="https://arxiv.org/abs/2007.11360">ZigZag</a>, <a href="https://arxiv.org/abs/2609.11906">AccelForge</a></td><td>The layers as loops or tensor expressions, and a file that describes the chip component by component</td><td>Someone who knows hardware writes that file. The operators of the model are taken as given</td></tr>
+            <tr><td>Several chips together</td><td><a href="https://arxiv.org/abs/2212.10612">Stream</a>, <a href="https://arxiv.org/abs/2312.16436">Gemini</a></td><td>A model in an exchange format, and a description of cores, memories and links</td><td>Built for the hardware designer, and most of them search by heuristics</td></tr>
+            <tr><td>Cost</td><td><a href="https://arxiv.org/abs/2203.12268">Chiplet Actuary</a></td><td>A list of dies and a package</td><td>Cost alone, from yield figures that are hard to get</td></tr>
+            <tr><td>Real design flows</td><td><a href="https://github.com/ucb-bar/chipyard">Chipyard</a>, <a href="https://github.com/The-OpenROAD-Project/OpenROAD">OpenROAD</a></td><td>A hardware design</td><td>Hours to days per question, and a hardware engineer</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <figure class="fig card">
+      <figcaption><b>The seven closest tools against what this page asks for</b><span>My reading of their papers and repositories on 20 December 2026. An empty square means I did not find it, not that it cannot be done. Half-filled squares carry a note.</span></figcaption>
+      <p class="key"><span><i class="c y"></i>found</span><span><i class="c p"></i>partly</span><span><i class="c"></i>not found</span></p>
+      <div class="scroll">
+        <table class="mx">
+          <thead><tr><th></th><th><a href="https://arxiv.org/abs/2212.10612">Stream</a></th><th><a href="https://arxiv.org/abs/2609.11906">AccelForge</a></th><th><a href="https://arxiv.org/abs/2312.03134">LLMCompass</a></th><th><a href="https://arxiv.org/abs/2406.01698">GenZ</a></th><th><a href="https://arxiv.org/abs/2602.23036">LLMServingSim 2.0</a></th><th><a href="https://arxiv.org/abs/2312.16436">Gemini</a></th><th><a href="https://arxiv.org/abs/2407.13853">NeuSight</a></th><th class="me">The tool on this page</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A model from an ML framework goes in</th><td tabindex="0" data-tip-v="Stream" data-tip="ONNX, limited set of operators"><i class="c p"></i><span class="sr">partly: ONNX, limited set of operators</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="GenZ" data-tip="a model configuration by name"><i class="c p"></i><span class="sr">partly: a model configuration by name</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Chips that do not exist</th><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td tabindex="0" data-tip-v="GenZ" data-tip="a roofline with efficiency factors"><i class="c p"></i><span class="sr">partly: a roofline with efficiency factors</span></td><td tabindex="0" data-tip-v="LLMServingSim 2.0" data-tip="needs profiles of the hardware"><i class="c p"></i><span class="sr">partly: needs profiles of the hardware</span></td><td><i class="c y"></i><span class="sr">found</span></td><td tabindex="0" data-tip-v="NeuSight" data-tip="GPUs only"><i class="c p"></i><span class="sr">partly: GPUs only</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Energy, latency and area</th><td tabindex="0" data-tip-v="Stream" data-tip="no area"><i class="c p"></i><span class="sr">partly: no area</span></td><td><i class="c y"></i><span class="sr">found</span></td><td tabindex="0" data-tip-v="LLMCompass" data-tip="no energy"><i class="c p"></i><span class="sr">partly: no energy</span></td><td tabindex="0" data-tip-v="GenZ" data-tip="coarse energy, no area"><i class="c p"></i><span class="sr">partly: coarse energy, no area</span></td><td tabindex="0" data-tip-v="LLMServingSim 2.0" data-tip="no area"><i class="c p"></i><span class="sr">partly: no area</span></td><td><i class="c y"></i><span class="sr">found</span></td><td tabindex="0" data-tip-v="NeuSight" data-tip="latency only"><i class="c p"></i><span class="sr">partly: latency only</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Cost in money</th><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="LLMCompass" data-tip="from die area"><i class="c p"></i><span class="sr">partly: from die area</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Chooses mapping and schedule</th><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">A guarantee or bound on the search</th><td tabindex="0" data-tip-v="Stream" data-tip="solver gap for the allocation"><i class="c p"></i><span class="sr">partly: solver gap for the allocation</span></td><td tabindex="0" data-tip-v="AccelForge" data-tip="optimal inside its own model"><i class="c p"></i><span class="sr">partly: optimal inside its own model</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Rewrites of the graph in the search</th><td tabindex="0" data-tip-v="Stream" data-tip="fusion and tiling"><i class="c p"></i><span class="sr">partly: fusion and tiling</span></td><td tabindex="0" data-tip-v="AccelForge" data-tip="fusion"><i class="c p"></i><span class="sr">partly: fusion</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Several chips with links between them</th><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="LLMCompass" data-tip="several devices"><i class="c p"></i><span class="sr">partly: several devices</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td tabindex="0" data-tip-v="NeuSight" data-tip="one server"><i class="c p"></i><span class="sr">partly: one server</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Idle power or power gating in the objective</th><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="AccelForge" data-tip="leakage is modelled"><i class="c p"></i><span class="sr">partly: leakage is modelled</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="LLMServingSim 2.0" data-tip="power states are reported"><i class="c p"></i><span class="sr">partly: power states are reported</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Thermal limits</th><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">The generation loop of a language model</th><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="AccelForge" data-tip="static tensor expressions"><i class="c p"></i><span class="sr">partly: static tensor expressions</span></td><td tabindex="0" data-tip-v="LLMCompass" data-tip="prefill and decode"><i class="c p"></i><span class="sr">partly: prefill and decode</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td tabindex="0" data-tip-v="NeuSight" data-tip="as a sequence of forward passes"><i class="c p"></i><span class="sr">partly: as a sequence of forward passes</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">Checked against real chips</th><td tabindex="0" data-tip-v="Stream" data-tip="latency and memory on three chips"><i class="c p"></i><span class="sr">partly: latency and memory on three chips</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c y"></i><span class="sr">found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">An error bar with each estimate</th><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+            <tr><th scope="row">An interface for agents</th><td tabindex="0" data-tip-v="Stream" data-tip="MCP server"><i class="c y"></i><span class="sr">found: MCP server</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td><i class="c"></i><span class="sr">not found</span></td><td class="me"><i class="c y"></i><span class="sr">asked for</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <div class="pairc">
+      <div class="card">
+        <span class="tag in">Closest</span>
+        <h3>Stream</h3>
+        <p>Takes a model as an ONNX file and a system of several cores, and places the work with an exact solver that reports how far it may be from the optimum. Since October 2026 an agent can call it directly (<a href="https://kuleuven-micas.github.io/stream/ai-agents/">Stream, 2026</a>).</p>
+      </div>
+      <div class="card">
+        <span class="tag in">Closest</span>
+        <h3>AccelForge</h3>
+        <p>Published in September 2026. Merges several older accelerator models from one group into one package, and its authors describe its search for the mapping as optimal within the model (<a href="https://arxiv.org/abs/2609.11906">Andrulis et al., 2026</a>).</p>
+      </div>
+      <div class="card">
+        <span class="tag core">Both</span>
+        <h3>Where they start</h3>
+        <p>Both start from a description of the hardware. Neither starts from a PyTorch module, and neither tells a model architect what to change.</p>
+      </div>
     </div>
 
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr><th>Kind</th><th>Examples</th><th>What you hand over</th><th>Where it stops</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Counters</td><td><a href="https://pypistats.org/packages/thop">thop</a>, <a href="https://pypistats.org/packages/fvcore">fvcore</a></td><td>A model</td><td>The number has no hardware in it</td></tr>
-          <tr><td>Meters</td><td><a href="https://github.com/mlco2/codecarbon">CodeCarbon</a></td><td>A model and the machine it runs on</td><td>Only the machine you have</td></tr>
-          <tr><td>Predictors for chips that exist</td><td><a href="https://arxiv.org/abs/2407.13853">NeuSight</a>, <a href="https://github.com/microsoft/nn-Meter">nn-Meter</a></td><td>A PyTorch model and the description of a GPU, or one of a few small devices</td><td>Speed only, and only for kinds of chips that have been measured</td></tr>
-          <tr><td>Models of language model serving</td><td><a href="https://arxiv.org/abs/2406.01698">GenZ</a>, <a href="https://arxiv.org/abs/2405.05465">Vidur</a></td><td>A model by name, a mix of requests, and the chip as a few numbers or a set of measurements</td><td>For a chip that does not exist, those numbers have to come from somewhere else</td></tr>
-          <tr><td>Models of one accelerator</td><td><a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Timeloop</a>, <a href="https://arxiv.org/abs/2007.11360">ZigZag</a>, <a href="https://arxiv.org/abs/2609.11906">AccelForge</a></td><td>The layers as loops or tensor expressions, and a file that describes the chip component by component</td><td>Someone who knows hardware writes that file. The operators of the model are taken as given</td></tr>
-          <tr><td>Several chips together</td><td><a href="https://arxiv.org/abs/2212.10612">Stream</a>, <a href="https://arxiv.org/abs/2312.16436">Gemini</a></td><td>A model in an exchange format, and a description of cores, memories and links</td><td>Built for the hardware designer, and most of them search by heuristics</td></tr>
-          <tr><td>Cost</td><td><a href="https://arxiv.org/abs/2203.12268">Chiplet Actuary</a></td><td>A list of dies and a package</td><td>Cost alone, from yield figures that are hard to get</td></tr>
-          <tr><td>Real design flows</td><td><a href="https://github.com/ucb-bar/chipyard">Chipyard</a>, <a href="https://github.com/The-OpenROAD-Project/OpenROAD">OpenROAD</a></td><td>A hardware design</td><td>Hours to days per question, and a hardware engineer</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="text">
-      <p>The field has two halves. One models a chip in detail for a fixed chain of operators. The other models how a language model is served, token by token and request by request, on a chip reduced to a few numbers. In one tool of the second kind those numbers are measured for chips that exist and borrowed from a simulator of the first kind for chips that do not (<a href="https://github.com/astra-sim/GenZ-LLM-Analyzer">GenZ</a>). A new architecture needs both halves at once.</p>
-      <p>Two projects come closest. Stream takes a model as an ONNX file and a system of several cores, places the work with an exact solver that reports how far it may be from the optimum, and since October 2026 an agent can call it directly (<a href="https://kuleuven-micas.github.io/stream/ai-agents/">Stream, 2026</a>). AccelForge, published in September 2026, merges several older accelerator models from one group into one package, and its authors describe its search for the mapping as optimal within the model (<a href="https://arxiv.org/abs/2609.11906">Andrulis et al., 2026</a>). Both start from a description of the hardware. Neither starts from a PyTorch module, and neither tells a model architect what to change.</p>
-
-      <h3>What I could not find in any of them</h3>
-      <ul>
-        <li>A model as it is written in an ML framework going in, and energy, speed, area and cost on a chip that does not exist coming out.</li>
-        <li>A search over the form of the graph together with mapping and schedule, with a floor for the whole model. Exact methods cover parts: one layer, one accelerator, the placement of tensors.</li>
-        <li>A detailed model of the chip joined to the loop in which a language model generates.</li>
-        <li>A range, or a warning that the question lies outside what the tool was checked on. The tools I looked at return single numbers.</li>
-        <li>An answer written for whoever designs the model.</li>
-      </ul>
-      <p>So the missing part is not another simulator. It is the front, which accepts any model, and the back, which says how sure the answer is and what to do about it. Much of the middle can be built from what exists. One caveat: tools that are sold, and tools inside chip companies, are not public and not in this table.</p>
-    </div>
+    <h3 class="sub">What I could not find in any of them</h3>
+    <ol class="gaps">
+      <li>A model as it is written in an ML framework going in, and energy, speed, area and cost on a chip that does not exist coming out.</li>
+      <li>A search over the form of the graph together with mapping and schedule, with a floor for the whole model. Exact methods cover parts: one layer, one accelerator, the placement of tensors.</li>
+      <li>A detailed model of the chip joined to the loop in which a language model generates.</li>
+      <li>A range, or a warning that the question lies outside what the tool was checked on. The tools I looked at return single numbers.</li>
+      <li>An answer written for whoever designs the model.</li>
+    </ol>
+    <p class="close"><b>The missing part is not another simulator.</b> It is the front, which accepts any model, and the back, which says how sure the answer is and what to do about it. Much of the middle can be built from what exists. Tools that are sold, and tools inside chip companies, are not public and not in this survey.</p>
   </section>
 
+  <!-- ================= Other substrates ================= -->
+
   <section id="beyond">
-    <div class="text">
-      <h2>Other ways <span class="grey">to compute</span></h2>
-      <p>Digital CMOS comes first because what it computes is exact and almost everything about it has been measured. The alternatives are at very different distances. Optical links between chips are shipping in network switches, while optical computing has reached research processors that run real models (<a href="https://lightmatter.co/blog/a-new-kind-of-computer/">Lightmatter, 2025</a>). In-memory computing with digital SRAM is in production, and its analog versions are at the stage of evaluation kits. Spiking chips are sold for sensors that run on milliwatts and are research machines everywhere else.</p>
-      <p>Three things change once the substrate is no longer exact digital logic. The tool has to carry all of them.</p>
+    <p class="kicker"><i class="sq core"></i>Beyond CMOS</p>
+    <h2>Other ways <span class="grey">to compute</span></h2>
+    <p class="prose">Digital CMOS comes first because what it computes is exact and almost everything about it has been measured. Once the substrate is analog, optical or spiking, three things change, and the tool has to carry all of them.</p>
 
-      <h3>The hardware changes the result</h3>
-      <p>On analog hardware the answer needs a third column next to cost: what happens to the quality of the model. In a study calibrated on real phase-change memory, 5 of 11 workloads kept their accuracy, and only after being retrained for the hardware (<a href="https://arxiv.org/abs/2302.08469">Rasch et al., 2023</a>). Today cost and accuracy on such hardware are estimated by different tools that share no configuration, although the same settings, such as converter resolution, move both.</p>
+    <div class="evs">
+      <article class="ev card">
+        <p class="ev-v">5 of 11</p>
+        <div class="units sq11" role="img" aria-label="5 of 11 workloads"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>The hardware changes the result</h3>
+        <p>Workloads that stayed within 1 % of their floating-point accuracy on hardware-calibrated models of phase-change memory, and only after being retrained for it. The answer needs a third column next to cost: what happens to the quality of the model.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2302.08469">Rasch et al., 2023</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">75 %</p>
+        <div class="seg" style="height:22px" role="img" aria-label="Memory outside the core 75 percent, everything else 25 percent">
+          <span style="--w:75;--c:var(--in)">memory outside the core</span><span class="hatch" style="--w:25"></span>
+        </div>
+        <h3>The multiply is not the cost</h3>
+        <p>Share of system energy taken by the memory that the design of an optical accelerator had left out, once the design is scaled aggressively. In another model the laser power doubles with every bit of input precision. A core is never reported without its system.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2405.07266">Andrulis et al., 2024</a> · <a href="https://arxiv.org/abs/2411.13715">Yin et al., 2024</a></p>
+      </article>
+      <article class="ev card">
+        <p class="ev-v">2.3×</p>
+        <div class="mini" style="--ml:1.4rem;--mv:2.2rem">
+          <div class="mini-r" tabindex="0" data-tip-v="up to 2.3 times" data-tip="Energy of an analog memory macro, depending on the values that pass through it"><span>1×</span><div class="track"><i class="bar" style="--a:0;--b:100"></i></div><b>2.3×</b></div>
+        </div>
+        <h3>The cost depends on the data</h3>
+        <p>How far the energy of an analog memory array moves with the values that pass through it. Spiking hardware beats quantized networks only below a spike rate of 5.7 % in a typical setting. The graph of the model is not enough. The tool needs sample inputs.</p>
+        <p class="src"><a href="https://arxiv.org/abs/2405.07259">Andrulis et al., 2024</a> · <a href="https://arxiv.org/abs/2409.08290">Yan et al., 2024</a></p>
+      </article>
+    </div>
 
-      <h3>The multiply is not the cost</h3>
-      <p>The analog or optical operation itself is cheap. What surrounds it is not. In one model of an optical accelerator, the memory that the original design left out takes 75 % of system energy (<a href="https://arxiv.org/abs/2405.07266">Andrulis et al., 2024</a>). The laser power of an optical processor doubles with every bit of input precision (<a href="https://arxiv.org/abs/2411.13715">Yin et al., 2024</a>). A core is never reported without its system.</p>
+    <div class="notes">
+      <div class="note" style="--z:var(--ink-2)">
+        <h3>Where they stand</h3>
+        <p>Optical links between chips ship in network switches. Optical computing has reached research processors that run real models (<a href="https://lightmatter.co/blog/a-new-kind-of-computer/">Lightmatter, 2025</a>). In-memory computing in digital SRAM is in production, its analog versions are at evaluation kits. Spiking chips are sold for sensors that run on milliwatts.</p>
+      </div>
+    </div>
 
-      <h3>The cost depends on the data</h3>
-      <p>The energy of an analog memory array changes by up to 2.3 times with the values that pass through it (<a href="https://arxiv.org/abs/2405.07259">Andrulis et al., 2024</a>). Spiking hardware beats ordinary quantized networks only when fewer than about 6 % of neurons fire per step (<a href="https://arxiv.org/abs/2409.08290">Yan et al., 2024</a>). For these substrates the graph of the model is not enough. The tool needs sample inputs.</p>
-
-      <h3>What a substrate has to tell the tool</h3>
-      <ul>
+    <h3 class="sub">What a substrate has to tell the tool</h3>
+    <div class="card" style="padding:1.15rem 1.35rem 0.9rem;margin-top:1rem">
+      <ul class="checks two">
         <li>Its primitives, and for each: energy, time, area, standby power.</li>
         <li>How exact each primitive is, as a function that can be applied to the model: precision, noise, drift over time.</li>
         <li>What it costs to enter and leave: converters between digital, analog and optical signals.</li>
@@ -399,35 +770,76 @@
         <li>What does not shrink with the computation: lasers, cooling, calibration, memory outside the core.</li>
         <li>Where each number comes from: measured, simulated or projected. And one published design that the model reproduces.</li>
       </ul>
-      <p>Digital CMOS is the case in which the second item is "exact" and the third is "nothing".</p>
+      <p class="src" style="margin:.4rem 0 .5rem !important">Digital CMOS is the case in which the second item is "exact" and the third is "nothing".</p>
     </div>
   </section>
+
+  <!-- ================= Rules ================= -->
+
+  <section id="rules">
+    <p class="kicker"><i class="sq"></i>Requirements</p>
+    <h2>Twelve rules</h2>
+    <p class="prose">Each one comes from a way existing tools fail the people this one is for.</p>
+    <ol class="r12">
+      <li><b>Answer first, ask later</b><span>A model and nothing else is enough for a first answer. Every default is stated.</span></li>
+      <li><b>Speak the researcher's language</b><span>Framework code in. Joules per token and dollars per million tokens out.</span></li>
+      <li><b>Get the order right before the number</b><span>Which of two ideas is cheaper matters more than what either costs.</span></li>
+      <li><b>No number without a range</b><span>And every range says where it comes from: the model, the search, or the input.</span></li>
+      <li><b>Give every idea its own best implementation</b><span>A new algorithm judged with the old one's kernels is judged unfairly.</span></li>
+      <li><b>Sell accuracy for time</b><span>Cheap answers by default, and the tool says when the cheap one is not enough.</span></li>
+      <li><b>Say "I cannot tell"</b><span>A tie or an uncalibrated question has to look different from a result.</span></li>
+      <li><b>Say what was assumed</b><span>About unknown operators, missing inputs and guessed technology numbers.</span></li>
+      <li><b>Be impossible to fool</b><span>A search that finds a hole in the estimator has found a bug, not a design.</span></li>
+      <li><b>Same question, same answer</b><span>Fixed seeds, versioned models, and a record of both in every answer.</span></li>
+      <li><b>Show the error in public</b><span>A running scorecard of predictions against measured chips.</span></li>
+      <li><b>Keep the substrate replaceable</b><span>Nothing above the substrate model may know that the hardware is CMOS.</span></li>
+    </ol>
+  </section>
+
+  <!-- ================= Open ================= -->
 
   <section id="open">
-    <div class="text">
-      <h2>What nobody knows yet</h2>
-      <ul>
-        <li><b>A floor when the form is free.</b> Lower bounds exist for placing and scheduling a fixed graph. Once the graph itself may be rewritten, the bound has to hold over every equivalent form. This is the piece that turns an estimator into something that can certify a comparison.</li>
-        <li><b>Trust in hardware that does not exist.</b> A model can be checked against chips that were built. The interesting questions are about chips that were not.</li>
-        <li><b>Accuracy and cost in one answer.</b> The moves a model architect makes, such as fewer bits, sparser weights or a shorter context, change what the model computes. The tool can price them. Only an evaluation can say what they do to quality.</li>
-        <li><b>Workloads that decide at run time.</b> Routing, early exit and agents that loop make the cost depend on the input. The hardware is set by the tail, the estimate usually by the average.</li>
-        <li><b>Agents that learn the estimator.</b> A search that calls the tool a million times will find where its models are wrong and settle there. The ranges and the checker limit the damage. They do not remove it.</li>
-        <li><b>Real technology numbers.</b> The exact costs of a modern process are under non-disclosure. Open and predictive kits are the only numbers that can be published.</li>
-      </ul>
+    <p class="kicker"><i class="sq"></i>Research</p>
+    <h2>What nobody <span class="grey">knows yet</span></h2>
+    <div class="opens">
+      <div class="card">
+        <span class="tag core">Bound</span>
+        <h3>A floor when the form is free</h3>
+        <p>Lower bounds exist for placing and scheduling a fixed graph. Once the graph itself may be rewritten, the bound has to hold over every equivalent form. This is the piece that turns an estimator into something that can certify a comparison.</p>
+      </div>
+      <div class="card">
+        <span class="tag core">Estimate</span>
+        <h3>Trust in hardware that does not exist</h3>
+        <p>A model can be checked against chips that were built. The interesting questions are about chips that were not.</p>
+      </div>
+      <div class="card">
+        <span class="tag out">Answer</span>
+        <h3>Accuracy and cost in one answer</h3>
+        <p>Fewer bits, sparser weights or a shorter context change what the model computes. The tool can price them. Only an evaluation can say what they do to quality.</p>
+      </div>
+      <div class="card">
+        <span class="tag in">Input</span>
+        <h3>Workloads that decide at run time</h3>
+        <p>Routing, early exit and agents that loop make the cost depend on the input. The hardware is set by the tail, the estimate usually by the average.</p>
+      </div>
+      <div class="card">
+        <span class="tag core">Loop</span>
+        <h3>Agents that learn the estimator</h3>
+        <p>A search that calls the tool a million times will find where its models are wrong and settle there. The ranges and the checker limit the damage. They do not remove it.</p>
+      </div>
+      <div class="card">
+        <span class="tag core">Substrate</span>
+        <h3>Real technology numbers</h3>
+        <p>The exact costs of a modern process are under non-disclosure. Open and predictive kits are the only numbers that can be published.</p>
+      </div>
     </div>
   </section>
 
-  <section id="about">
-    <div class="text">
-      <p class="muted small">Written in December 2026. This is a sketch of a tool that does not exist, not a description of one that does. Every figure is from the source linked next to it, and where a sentence is my own estimate it says so.</p>
-    </div>
+  <section id="about" style="padding-top:3.5rem">
+    <p class="about">Written in December 2026. This is a sketch of a tool that does not exist, not a description of one that does. Every figure is from the source linked next to it, and where a statement is my own estimate it says so.</p>
   </section>
 
 </main>
-
-<footer class="wrap">
-  <a href="https://www.hagenhaeussler.com">Hagen Häußler</a>
-</footer>
 
 </body>
 </html>

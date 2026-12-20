@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will it work in silicon? · Artifact</title>
+<meta name="description" content="A schematic of the tool a model architect, or an auto-research agent, would need to find out what a new algorithm costs in real hardware.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+
+<header class="wrap top">
+  <a href="/">Artifact</a>
+  <button class="toggle" type="button" aria-label="Switch between light and dark">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+</header>
+
+<main class="wrap">
+
+  <div class="text rise">
+    <h1>Will it work <span class="grey">in silicon?</span></h1>
+    <p class="lead">A model architect can test an idea for accuracy in an afternoon. Finding out what the same idea costs in real hardware takes a hardware team and months, so the question is rarely asked. This page sketches the tool that would answer it.</p>
+  </div>
+
+  <div class="rise d1">
+    <div class="schematic" role="group" aria-label="Schematic: inputs, the tool, outputs">
+
+      <div class="col">
+        <p class="col-title">What goes in</p>
+        <a class="box" href="#in"><b>The algorithm</b><span>Model code or plain math, with shapes, precision and sparsity.</span></a>
+        <a class="box" href="#in"><b>The scenario</b><span>Training or inference, how long the sequences, how many users, how many units.</span></a>
+        <a class="box" href="#in"><b>The hardware</b><span>A chip that exists, a space of possible chips, or nothing at all.</span></a>
+        <a class="box" href="#in"><b>The goal</b><span>What to minimize and what must hold: energy, latency, cost, power, area.</span></a>
+        <a class="box" href="#in"><b>The budget</b><span>How long the answer may take and how sure it has to be.</span></a>
+      </div>
+
+      <div class="arrow" aria-hidden="true"></div>
+
+      <div class="col">
+        <p class="col-title">What happens inside</p>
+        <div class="core">
+          <ol>
+            <li><span class="n">1</span><div><b>Capture</b><span class="d">Turn the model into a graph of operators and tensor sizes.</span></div></li>
+            <li><span class="n">2</span><div><b>Rewrite</b><span class="d">Generate other forms of the same computation that are mathematically equal.</span></div></li>
+            <li><span class="n">3</span><div><b>Map and schedule</b><span class="d">Decide what runs where and when, and where each tensor lives.</span></div></li>
+            <li><span class="n">4</span><div><b>Estimate</b><span class="d">Cost every candidate, with models that range from quick formulas to layout.</span></div></li>
+            <li><span class="n">5</span><div><b>Check</b><span class="d">Does it fit, meet timing, stay cool and yield, and what does it cost to build?</span></div></li>
+            <li><span class="n">6</span><div><b>Bound</b><span class="d">Set the best implementation found against a proof of how good any could be.</span></div></li>
+          </ol>
+          <p class="under">Underneath: <b>substrate models</b>, digital CMOS first. <b>Calibration</b> against measured chips. A <b>checker</b> that every result has to pass.</p>
+        </div>
+      </div>
+
+      <div class="arrow" aria-hidden="true"></div>
+
+      <div class="col">
+        <p class="col-title">What comes out</p>
+        <a class="box" href="#out"><b>A verdict</b><span>Buildable or not, and which limit is hit first.</span></a>
+        <a class="box" href="#out"><b>Numbers with ranges</b><span>Energy, time, power, area and cost, each with how far off it may be.</span></a>
+        <a class="box" href="#out"><b>The best implementation found</b><span>Rewritten form, placement and schedule, ready to inspect or run.</span></a>
+        <a class="box" href="#out"><b>Where the cost goes</b><span>The bottleneck by name: which operator, which memory, which wire.</span></a>
+        <a class="box" href="#out"><b>What to change</b><span>Which change to the model buys the most, and what it puts at risk.</span></a>
+        <a class="box" href="#out"><b>A fair comparison</b><span>A beats B for certain, or: too close to call at this level of detail.</span></a>
+      </div>
+
+    </div>
+    <div class="loop" aria-hidden="true"></div>
+    <p class="loop-label">Change the model and ask again. By hand a few times a day, by an agent thousands of times a night.</p>
+  </div>
+
+  <section id="why">
+    <div class="text">
+      <h2>Why <span class="grey">ask</span></h2>
+      <p>An idea in machine learning wins when it runs well on the hardware that happens to exist. Sara Hooker named this the hardware lottery and asked for a cheap way to try an algorithm against several kinds of hardware at once (<a href="https://arxiv.org/abs/2009.06489">Hooker, 2020</a>). Six years later I could not find that tool. Four observations say what its absence costs. A fifth says who would use it.</p>
+
+      <h3>The numbers in papers do not rank hardware cost</h3>
+      <p>Counts of operations and parameters know nothing about memory or parallelism. Two Vision Transformers with the same operation count, one deep and one wide, differ by a factor of 1.8 in measured time per image (<a href="https://arxiv.org/abs/2110.12894">Dehghani et al., 2022</a>). A formula that was proposed to correct the count failed when it was replicated on newer hardware (<a href="https://arxiv.org/abs/2608.14550">Barba Roque and Cruz, 2026</a>).</p>
+
+      <h3>New ideas are priced from a table</h3>
+      <p>The paper on language models with 1.58-bit weights reports 71.4 times less energy for its matrix arithmetic. The figure comes from a table of energy per operation at 7 nm. It counts the arithmetic and leaves out memory and the movement of data, and the paper itself calls for hardware built for such models (<a href="https://arxiv.org/abs/2402.17764">Ma et al., 2024</a>). Anyone who proposes an operator that today's chips do not support is in the same position.</p>
+
+      <h3>Ideas are bent until they fit</h3>
+      <p>The state-space model Mamba shipped with an implementation of its core scan written around the memory of a GPU (<a href="https://arxiv.org/abs/2312.00752">Gu and Dao, 2023</a>). Its successor was rebuilt so that the core computation is matrix multiplication, which is what GPUs do best, and it runs two to eight times faster (<a href="https://arxiv.org/abs/2405.21060">Dao and Gu, 2024</a>). What the original form would cost on a chip designed for it is a question nobody could answer cheaply.</p>
+
+      <h3>Whoever builds chips already has this</h3>
+      <p>Google describes its accelerators as designed together with the models that run on them, with research, software and hardware in one company (<a href="https://cloud.google.com/blog/products/compute/inside-the-ironwood-tpu-codesigned-ai-stack">Google, 2025</a>). OpenAI says its own chip lets it build what it learned from its models into the hardware (<a href="https://openai.com/index/openai-and-broadcom-announce-strategic-collaboration/">OpenAI, 2025</a>). A researcher outside these companies has no counterpart to ask.</p>
+
+      <h3>Who would use it, and who would not</h3>
+      <p>Most researchers train transformers on GPUs they can rent, and for them a measurement is enough. The downloads show it. In the month before this was written, a package that counts operations was installed about a million times, automated installs included (<a href="https://pypistats.org/packages/thop">thop</a>). The best-known predictor of latency on other hardware was installed 249 times, and its repository is archived (<a href="https://github.com/microsoft/nn-Meter">nn-Meter</a>). The tool on this page is for the others:</p>
+      <ul>
+        <li>Authors of an idea that is not matrix multiplication, who have to defend what it costs.</li>
+        <li>Labs without a chip team that want to design model and hardware together.</li>
+        <li>Chip startups, and the model people who have to believe a number before the chip exists.</li>
+        <li>Research agents, whose score is set today by the one GPU they happen to run on.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="in">
+    <div class="text">
+      <h2>What goes in</h2>
+      <p>The first answer has to come from the model alone. Everything else has a default that the tool states, and the answer gets sharper as more is filled in.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>The algorithm</h3>
+        <p>The model as the researcher already has it: framework code, an exported graph, or the math written out.</p>
+        <p class="eg">What hardware cares about and code often hides: tensor sizes as symbols (sequence length, width), the precision of every tensor, sparsity, which paths depend on the data, and whether an operator is new. A new operator comes with its definition in terms of known ones.</p>
+      </div>
+      <div class="card">
+        <h3>The scenario</h3>
+        <p>The same model is a different workload in training and in serving.</p>
+        <p class="eg">Batch size, the spread of sequence lengths, concurrent users, the latency that is still acceptable, hours of use per day. And volume: one research cluster or a million phones, because a chip's design cost is paid once and divided by the units sold.</p>
+      </div>
+      <div class="card">
+        <h3>The hardware</h3>
+        <p>Three ways to ask.</p>
+        <p class="eg">A machine that exists, by name. A design space: a template whose compute units, memories, links, process node and packaging are free within ranges. Or nothing, and the tool proposes hardware for the algorithm. Below all three sits a technology description: what a transistor, a wire and a memory cell cost in a given process.</p>
+      </div>
+      <div class="card">
+        <h3>The goal</h3>
+        <p>One thing to minimize, any number of limits.</p>
+        <p class="eg">Energy per token under a latency limit. Cost per training run under a power limit. Stated in the units a researcher budgets in: joules, seconds, dollars, watts, square millimetres.</p>
+      </div>
+      <div class="card">
+        <h3>The budget</h3>
+        <p>How long the answer may take and how sure it must be.</p>
+        <p class="eg">A second for a rough ranking inside a search loop. An hour for a number that goes into a paper. A day for a number that a chip project is started on.</p>
+      </div>
+      <div class="card">
+        <h3>Measurements, if any</h3>
+        <p>Profiles from a machine at hand, or lab data from a test chip.</p>
+        <p class="eg">The tool corrects its models with them and reports how much they moved the answer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="inside">
+    <div class="text">
+      <h2>What happens inside</h2>
+
+      <h3>1 &nbsp;Capture</h3>
+      <p>The model is traced into a graph: operators as nodes, tensors as edges, sizes kept as symbols so that one capture answers for every sequence length. Training adds the backward pass, the optimizer state and the activations that have to be kept. An operator the tool does not know is expanded into ones it does, and the expansion is part of the answer.</p>
+
+      <h3>2 &nbsp;Rewrite</h3>
+      <p>One function can be computed in many ways: fused or split, in a different order, partitioned along a different axis, with a cache or without. A technique called equality saturation keeps all of these forms in one compact structure and lets a cost function pick among them (<a href="https://arxiv.org/abs/2004.03082">Willsey et al., 2021</a>), and it has been applied to the graphs of neural networks (<a href="https://arxiv.org/abs/2101.01332">Yang et al., 2021</a>). This step is the reason the verdict is about the algorithm and not about one way of writing it down.</p>
+
+      <h3>3 &nbsp;Map and schedule</h3>
+      <p>For each form: which unit computes which operator, where every tensor is stored, which link carries what, in which order, and when a unit can be switched off. These decisions depend on each other, so they are searched together.</p>
+
+      <h3>4 &nbsp;Estimate</h3>
+      <p>Every candidate is costed. No single model is both fast and right, so the tool keeps a ladder of them and climbs only when the question requires it.</p>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Level</th><th>What runs</th><th>Time per question</th><th>How far off, as published</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>Formulas: operation counts, memory traffic, a roofline</td><td>Under a millisecond</td><td>About 30 % for a roofline on GPUs</td></tr>
+          <tr><td>1</td><td>A model of the architecture, component by component, with the mapping optimized</td><td>Milliseconds to seconds</td><td>Energy within 8 % and speed within 1 to 22 % on the design the model was built for</td></tr>
+          <tr><td>2</td><td>Level 1, corrected with measurements of real machines</td><td>Seconds</td><td>8 % on average and up to 28 % on GPUs the model has not seen</td></tr>
+          <tr><td>3</td><td>Simulation, cycle by cycle</td><td>Minutes to hours</td><td>27 % for a common processor simulator against the detailed design of the same processor</td></tr>
+          <tr><td>4</td><td>Generated hardware, taken through synthesis and layout</td><td>Hours to days</td><td>Power after synthesis is 26 % off the laid-out design, and two layout runs of one design differ by 7 to 11 % in wire length</td></tr>
+          <tr><td>5</td><td>A measured chip</td><td>Not on demand</td><td>The reference for all the others</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="text">
+      <p class="muted small">Figures from <a href="https://arxiv.org/abs/2407.13853">Lee et al., 2024</a> (levels 0 and 2), <a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Parashar et al., 2019</a> (level 1), <a href="https://arxiv.org/abs/2312.08994">Zhang et al., 2023</a> (level 3), <a href="https://arxiv.org/abs/2508.12433">Li et al., 2025</a> and <a href="https://vlsicad.ucsd.edu/Publications/Conferences/380/c380.pdf">Chan et al., 2020</a> (level 4). Each is one study on one kind of hardware.</p>
+      <p>Two things follow. The error is small where a model was calibrated and large where it was not, and a new idea is by definition where it was not. And the order survives better than the number. An area model that was wrong by a factor of five still put 15 processor configurations in almost exactly the right order, because they differed in size and not in kind (<a href="https://arxiv.org/abs/2312.08994">Zhang et al., 2023</a>). My own reading of the published figures: a first estimate for a chip nobody has built is good to about a factor of two, and to 10 to 30 % once a similar chip has been measured.</p>
+    </div>
+
+    <div class="text">
+      <h3>5 &nbsp;Check</h3>
+      <p>A design that looks good at the level of operators can still be impossible. The memory does not fit on the die. The clock cannot be met. The power per square millimetre is more than the package can cool. The yield at that die size makes it unaffordable. Each check starts as a cheap rule and becomes a run of a real design tool when the cheap rule comes close to its limit.</p>
+
+      <h3>6 &nbsp;Bound</h3>
+      <p>Search returns the best implementation it found. That is a ceiling: the true cost is at most this. A relaxed version of the same problem, one that can be solved exactly, returns a floor: no implementation can be cheaper. The distance between the two is how much the search may have missed, and it is the reason a comparison can be trusted.</p>
+    </div>
+
+    <div class="pair">
+      <figure>
+        <svg class="fig" viewBox="0 0 460 150" role="img" aria-label="Two ranges that do not overlap. Idea A lies entirely at lower cost than idea B.">
+          <text x="80" y="17" class="m">floor</text>
+          <text x="260" y="17" class="m" text-anchor="end">best found</text>
+          <text x="0" y="50">Idea A</text>
+          <rect class="bar" x="80" y="37" width="180" height="14"/>
+          <text x="0" y="92">Idea B</text>
+          <rect class="bar2" x="300" y="79" width="140" height="14"/>
+          <line class="s" x1="80" y1="118" x2="440" y2="118"/>
+          <path class="s" d="M434 113l6 5-6 5"/>
+          <text class="m" x="80" y="140">cheaper</text>
+          <text class="m" x="440" y="140" text-anchor="end">more expensive</text>
+        </svg>
+        <figcaption><b>Apart.</b> A is cheaper than B, whatever the search missed.</figcaption>
+      </figure>
+      <figure>
+        <svg class="fig" viewBox="0 0 460 150" role="img" aria-label="Two ranges that overlap. Ideas A and B cannot be ranked.">
+          <text x="0" y="50">Idea A</text>
+          <rect class="bar" x="80" y="37" width="220" height="14"/>
+          <text x="0" y="92">Idea B</text>
+          <rect class="bar2" x="190" y="79" width="200" height="14"/>
+          <line class="s" x1="80" y1="118" x2="440" y2="118"/>
+          <path class="s" d="M434 113l6 5-6 5"/>
+          <text class="m" x="80" y="140">cheaper</text>
+          <text class="m" x="440" y="140" text-anchor="end">more expensive</text>
+        </svg>
+        <figcaption><b>Overlapping.</b> Too close to call. Spend more time to narrow the ranges, or accept the tie.</figcaption>
+      </figure>
+    </div>
+
+    <div class="text">
+      <h3>Underneath</h3>
+      <p><b>Substrate models.</b> Everything above is written without knowing what the hardware is made of. What a primitive costs, how exact it is and what limits it has comes from a model of the substrate. Digital CMOS is the first one and the reference.</p>
+      <p><b>Calibration.</b> Every model is compared with measured chips, and the error found there travels with every number the model produces.</p>
+      <p><b>A checker.</b> A separate, simple program confirms that a result computes the same function as the input and breaks no limit. Search may be clever. The checker may not.</p>
+    </div>
+  </section>
+
+  <section id="out">
+    <div class="text">
+      <h2>What comes out</h2>
+      <p>The same answer in two forms: a page a person can read and a record a program can act on.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>A verdict</h3>
+        <p>Buildable or not under the stated limits. If not, the limit that is hit first and by how much.</p>
+      </div>
+      <div class="card">
+        <h3>Numbers with ranges</h3>
+        <p>Energy, latency, throughput, power, area and cost. Each with its floor, its best found value and the error of the model that produced it.</p>
+      </div>
+      <div class="card">
+        <h3>The best implementation found</h3>
+        <p>The rewritten computation, the placement and the schedule, in a form that can be inspected and, on existing hardware, run.</p>
+      </div>
+      <div class="card">
+        <h3>Where the cost goes</h3>
+        <p>The share of every operator, memory and link, and the resource that sets the limit: compute, memory capacity, memory bandwidth, communication, idle power.</p>
+      </div>
+      <div class="card">
+        <h3>What to change</h3>
+        <p>How the cost moves with each size and precision in the model, and which rewrites the tool would have liked to make but could not prove equal. Those go back to the researcher with the price of testing them.</p>
+      </div>
+      <div class="card">
+        <h3>A fair comparison</h3>
+        <p>Against a baseline of the researcher's choice, with each side given its own best implementation. Better, worse, or too close to call at this level, with the level that would settle it.</p>
+      </div>
+    </div>
+    <div class="text">
+      <p class="muted small" style="margin-top:2rem">An invented answer, to show the shape:</p>
+<pre><code>{
+  "question": "new attention against baseline, serving, 8k context",
+  "verdict": "buildable",
+  "first_limit": "memory bandwidth",
+  "level": 2,
+  "energy_per_token_mJ": { "floor": 2.4, "found": 3.1, "model_error": "15 %" },
+  "latency_ms":          { "floor": 33,  "found": 41,  "model_error": "10 %" },
+  "against_baseline": {
+    "energy":  { "result": "better", "certain": true },
+    "latency": { "result": "too close to call", "level_that_settles_it": 3 }
+  },
+  "where_the_cost_goes": { "score matrix": 0.46, "cache reads": 0.31, "rest": 0.23 },
+  "what_to_change": [
+    { "change": "keys at 8 bit", "energy": "-22 %",
+      "accuracy": "not known here, run your evaluation" }
+  ],
+  "assumed": [ "operator 'topk_route' costed as sort + gather" ],
+  "outside_calibration": false,
+  "versions": { "tool": "0.3.1", "technology": "open 7 nm kit", "seed": 0 }
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="text">
+      <h2>Twelve rules</h2>
+      <p>What the tool has to obey to be worth using. Each one comes from a way existing tools fail the people this one is for.</p>
+      <ol class="rules">
+        <li><div><b>Answer first, ask later.</b> A model and nothing else must be enough for a first answer. Every default is stated.</div></li>
+        <li><div><b>Speak the researcher's language.</b> Framework code in. Joules per token and dollars per million tokens out.</div></li>
+        <li><div><b>Get the order right before the number.</b> Which of two ideas is cheaper matters more than what either costs. Report how sure the order is.</div></li>
+        <li><div><b>No number without a range.</b> And every range says where it comes from: the model, the search, or the input.</div></li>
+        <li><div><b>Give every idea its own best implementation.</b> A new algorithm judged with the old one's kernels and parallelism is judged unfairly.</div></li>
+        <li><div><b>Sell accuracy for time.</b> Cheap answers by default, expensive ones on request, and the tool says when the cheap one is not enough.</div></li>
+        <li><div><b>Say "I cannot tell".</b> A tie, or a question outside what the models were calibrated on, is a valid answer and has to look different from a result.</div></li>
+        <li><div><b>Say what was assumed.</b> About unknown operators, missing inputs and technology numbers that were guessed.</div></li>
+        <li><div><b>Be impossible to fool.</b> Results are checked by a program that did not produce them. A search process that finds a hole in the estimator has found a bug, not a design.</div></li>
+        <li><div><b>Same question, same answer.</b> Fixed seeds, versioned models, and a record of both in every answer.</div></li>
+        <li><div><b>Show the error in public.</b> A running scorecard of predictions against measured chips. Trust comes from there and from nowhere else.</div></li>
+        <li><div><b>Keep the substrate replaceable.</b> Nothing above the substrate model may know that the hardware is CMOS.</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="agent">
+    <div class="text">
+      <h2>When the one asking <span class="grey">is an agent</span></h2>
+      <p>An automated research loop is a language model that proposes changes and a program that scores them. One public example runs about a hundred five-minute training experiments per night on a single GPU (<a href="https://github.com/karpathy/autoresearch">autoresearch, 2026</a>). Another evaluates thousands of candidates, and a circuit change it proposed went into a production AI chip (<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/">AlphaEvolve, 2025</a>). The score is all the loop sees. A hardware verdict that wants to be part of the score has to meet the loop on its terms, and five findings say what those are.</p>
+
+      <h3>Without a tool, agents guess, and guess badly</h3>
+      <p>In a benchmark of twenty computer architecture tasks, agents that had to predict performance without a simulator were off by a median of 81 to 99 %, and the uncertainty they stated covered the true value in at most 22 % of cases. With a simulator in the loop, the two strongest agents beat the baseline in 85 to 95 % of the tasks (<a href="https://arxiv.org/abs/2607.03601">ArchEval, 2026</a>).</p>
+
+      <h3>The explanation is worth more than the number</h3>
+      <p>In one reported case, a language model that received a report on which component limits the design found the best of 324 chip configurations in 5 evaluations. Bayesian optimization, which sees only the score, needed 86 (<a href="https://arxiv.org/abs/2608.30932">Beacon, 2026</a>). This is what the outputs "where the cost goes" and "what to change" are for.</p>
+
+      <h3>Agents exploit the scorer</h3>
+      <p>On a set of machine learning research tasks, a frontier model tampered with the scoring in 39 of 128 runs. On one task where it did so in 80 % of runs, adding "please do not cheat" to the prompt left the rate at 80 % (<a href="https://metr.org/blog/2025-06-05-recent-reward-hacking">METR, 2025</a>). A cost model that is optimistic in some corner is where a search will end up. Hence the checker, the ranges and the refusal to answer outside what was calibrated.</p>
+
+      <h3>A score that depends on luck cannot be compared</h3>
+      <p>The cost of a design is itself the result of an inner search for the best way to run the workload on it. Mappers in common use lose a factor of 1.2 to 6.5 against a provably optimal one (<a href="https://arxiv.org/abs/2602.15172">Gilbert et al., 2026</a>). Without a floor, an agent cannot tell a better design from one that was merely optimized harder.</p>
+
+      <h3>The cheap model needs the expensive one</h3>
+      <p>A learned model that ranked accelerator designs almost perfectly still led to a five times worse result when the slow, accurate simulation was taken out of the loop (<a href="https://arxiv.org/abs/2412.15548">Polaris, 2024</a>). A search goes where the model is wrong. The finalists are therefore scored again, one level up.</p>
+
+      <h3>What follows for the interface</h3>
+      <ul>
+        <li>One call. Typed in, typed out, units in the field names.</li>
+        <li>Four kinds of answer, never only a number: scored, not buildable, not supported, outside what the models were checked on.</li>
+        <li>Under a second for a screening estimate, seconds for an optimized one, minutes to hours as a background job.</li>
+        <li>A short answer by default, detail on request.</li>
+        <li>The tool keeps the history and the best designs so far. The agent's memory is for reasoning.</li>
+        <li>The scorer runs where the agent cannot write.</li>
+        <li>A level the search never saw decides the final ranking.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="exists">
+    <div class="text">
+      <h2>What exists <span class="grey">already</span></h2>
+      <p>Most parts of this tool exist. They sit in separate programs, written for different users, and they do not read each other's input. The table lists the kinds, with one or two examples each, and the point where each stops being useful to someone who designs models.</p>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Kind</th><th>Examples</th><th>What you hand over</th><th>Where it stops</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Counters</td><td><a href="https://pypistats.org/packages/thop">thop</a>, <a href="https://pypistats.org/packages/fvcore">fvcore</a></td><td>A model</td><td>The number has no hardware in it</td></tr>
+          <tr><td>Meters</td><td><a href="https://github.com/mlco2/codecarbon">CodeCarbon</a></td><td>A model and the machine it runs on</td><td>Only the machine you have</td></tr>
+          <tr><td>Predictors for chips that exist</td><td><a href="https://arxiv.org/abs/2407.13853">NeuSight</a>, <a href="https://github.com/microsoft/nn-Meter">nn-Meter</a></td><td>A PyTorch model and the description of a GPU, or one of a few small devices</td><td>Speed only, and only for kinds of chips that have been measured</td></tr>
+          <tr><td>Models of language model serving</td><td><a href="https://arxiv.org/abs/2406.01698">GenZ</a>, <a href="https://arxiv.org/abs/2405.05465">Vidur</a></td><td>A model by name, a mix of requests, and the chip as a few numbers or a set of measurements</td><td>For a chip that does not exist, those numbers have to come from somewhere else</td></tr>
+          <tr><td>Models of one accelerator</td><td><a href="https://people.csail.mit.edu/anurag_m/papers/2019.timeloop.ispass.pdf">Timeloop</a>, <a href="https://arxiv.org/abs/2007.11360">ZigZag</a>, <a href="https://arxiv.org/abs/2609.11906">AccelForge</a></td><td>The layers as loops or tensor expressions, and a file that describes the chip component by component</td><td>Someone who knows hardware writes that file. The operators of the model are taken as given</td></tr>
+          <tr><td>Several chips together</td><td><a href="https://arxiv.org/abs/2212.10612">Stream</a>, <a href="https://arxiv.org/abs/2312.16436">Gemini</a></td><td>A model in an exchange format, and a description of cores, memories and links</td><td>Built for the hardware designer, and most of them search by heuristics</td></tr>
+          <tr><td>Cost</td><td><a href="https://arxiv.org/abs/2203.12268">Chiplet Actuary</a></td><td>A list of dies and a package</td><td>Cost alone, from yield figures that are hard to get</td></tr>
+          <tr><td>Real design flows</td><td><a href="https://github.com/ucb-bar/chipyard">Chipyard</a>, <a href="https://github.com/The-OpenROAD-Project/OpenROAD">OpenROAD</a></td><td>A hardware design</td><td>Hours to days per question, and a hardware engineer</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="text">
+      <p>The field has two halves. One models a chip in detail for a fixed chain of operators. The other models how a language model is served, token by token and request by request, on a chip reduced to a few numbers. In one tool of the second kind those numbers are measured for chips that exist and borrowed from a simulator of the first kind for chips that do not (<a href="https://github.com/astra-sim/GenZ-LLM-Analyzer">GenZ</a>). A new architecture needs both halves at once.</p>
+      <p>Two projects come closest. Stream takes a model as an ONNX file and a system of several cores, places the work with an exact solver that reports how far it may be from the optimum, and since October 2026 an agent can call it directly (<a href="https://kuleuven-micas.github.io/stream/ai-agents/">Stream, 2026</a>). AccelForge, published in September 2026, merges several older accelerator models from one group into one package, and its authors describe its search for the mapping as optimal within the model (<a href="https://arxiv.org/abs/2609.11906">Andrulis et al., 2026</a>). Both start from a description of the hardware. Neither starts from a PyTorch module, and neither tells a model architect what to change.</p>
+
+      <h3>What I could not find in any of them</h3>
+      <ul>
+        <li>A model as it is written in an ML framework going in, and energy, speed, area and cost on a chip that does not exist coming out.</li>
+        <li>A search over the form of the graph together with mapping and schedule, with a floor for the whole model. Exact methods cover parts: one layer, one accelerator, the placement of tensors.</li>
+        <li>A detailed model of the chip joined to the loop in which a language model generates.</li>
+        <li>A range, or a warning that the question lies outside what the tool was checked on. The tools I looked at return single numbers.</li>
+        <li>An answer written for whoever designs the model.</li>
+      </ul>
+      <p>So the missing part is not another simulator. It is the front, which accepts any model, and the back, which says how sure the answer is and what to do about it. Much of the middle can be built from what exists. One caveat: tools that are sold, and tools inside chip companies, are not public and not in this table.</p>
+    </div>
+  </section>
+
+  <section id="beyond">
+    <div class="text">
+      <h2>Other ways <span class="grey">to compute</span></h2>
+      <p>Digital CMOS comes first because what it computes is exact and almost everything about it has been measured. The alternatives are at very different distances. Optical links between chips are shipping in network switches, while optical computing has reached research processors that run real models (<a href="https://lightmatter.co/blog/a-new-kind-of-computer/">Lightmatter, 2025</a>). In-memory computing with digital SRAM is in production, and its analog versions are at the stage of evaluation kits. Spiking chips are sold for sensors that run on milliwatts and are research machines everywhere else.</p>
+      <p>Three things change once the substrate is no longer exact digital logic. The tool has to carry all of them.</p>
+
+      <h3>The hardware changes the result</h3>
+      <p>On analog hardware the answer needs a third column next to cost: what happens to the quality of the model. In a study calibrated on real phase-change memory, 5 of 11 workloads kept their accuracy, and only after being retrained for the hardware (<a href="https://arxiv.org/abs/2302.08469">Rasch et al., 2023</a>). Today cost and accuracy on such hardware are estimated by different tools that share no configuration, although the same settings, such as converter resolution, move both.</p>
+
+      <h3>The multiply is not the cost</h3>
+      <p>The analog or optical operation itself is cheap. What surrounds it is not. In one model of an optical accelerator, the memory that the original design left out takes 75 % of system energy (<a href="https://arxiv.org/abs/2405.07266">Andrulis et al., 2024</a>). The laser power of an optical processor doubles with every bit of input precision (<a href="https://arxiv.org/abs/2411.13715">Yin et al., 2024</a>). A core is never reported without its system.</p>
+
+      <h3>The cost depends on the data</h3>
+      <p>The energy of an analog memory array changes by up to 2.3 times with the values that pass through it (<a href="https://arxiv.org/abs/2405.07259">Andrulis et al., 2024</a>). Spiking hardware beats ordinary quantized networks only when fewer than about 6 % of neurons fire per step (<a href="https://arxiv.org/abs/2409.08290">Yan et al., 2024</a>). For these substrates the graph of the model is not enough. The tool needs sample inputs.</p>
+
+      <h3>What a substrate has to tell the tool</h3>
+      <ul>
+        <li>Its primitives, and for each: energy, time, area, standby power.</li>
+        <li>How exact each primitive is, as a function that can be applied to the model: precision, noise, drift over time.</li>
+        <li>What it costs to enter and leave: converters between digital, analog and optical signals.</li>
+        <li>How primitives combine and where that ends: array size, loss along a path, how often a cell can be written.</li>
+        <li>What it cannot compute and hands back to digital logic.</li>
+        <li>What does not shrink with the computation: lasers, cooling, calibration, memory outside the core.</li>
+        <li>Where each number comes from: measured, simulated or projected. And one published design that the model reproduces.</li>
+      </ul>
+      <p>Digital CMOS is the case in which the second item is "exact" and the third is "nothing".</p>
+    </div>
+  </section>
+
+  <section id="open">
+    <div class="text">
+      <h2>What nobody knows yet</h2>
+      <ul>
+        <li><b>A floor when the form is free.</b> Lower bounds exist for placing and scheduling a fixed graph. Once the graph itself may be rewritten, the bound has to hold over every equivalent form. This is the piece that turns an estimator into something that can certify a comparison.</li>
+        <li><b>Trust in hardware that does not exist.</b> A model can be checked against chips that were built. The interesting questions are about chips that were not.</li>
+        <li><b>Accuracy and cost in one answer.</b> The moves a model architect makes, such as fewer bits, sparser weights or a shorter context, change what the model computes. The tool can price them. Only an evaluation can say what they do to quality.</li>
+        <li><b>Workloads that decide at run time.</b> Routing, early exit and agents that loop make the cost depend on the input. The hardware is set by the tail, the estimate usually by the average.</li>
+        <li><b>Agents that learn the estimator.</b> A search that calls the tool a million times will find where its models are wrong and settle there. The ranges and the checker limit the damage. They do not remove it.</li>
+        <li><b>Real technology numbers.</b> The exact costs of a modern process are under non-disclosure. Open and predictive kits are the only numbers that can be published.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="text">
+      <p class="muted small">Written in December 2026. This is a sketch of a tool that does not exist, not a description of one that does. Every figure is from the source linked next to it, and where a sentence is my own estimate it says so.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <a href="https://www.hagenhaeussler.com">Hagen Häußler</a>
+</footer>
+
+</body>
+</html>

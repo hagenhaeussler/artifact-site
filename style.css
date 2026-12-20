@@ -118,14 +118,34 @@ a:hover {
   letter-spacing: -0.01em;
 }
 
-.site .me {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+/* Home page: the site title as a headline, the name small below it. */
+.top.home {
+  align-items: flex-start;
+  padding-top: 3rem;
 }
 
-.site .me:hover {
-  text-decoration-thickness: 2px;
+.headline {
+  padding-top: 0;
+  font-size: clamp(2.25rem, 5.6vw, 4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.byline {
+  margin: 0.9rem 0 0;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.top .byline a {
+  font-size: inherit;
+  font-weight: normal;
+  text-decoration: none;
+}
+
+.top .byline a:hover {
+  text-decoration: none;
+  color: var(--fg);
 }
 
 @media (max-width: 520px) {
